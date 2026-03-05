@@ -1,0 +1,117 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(110, 142, 127, 0.15);
+  padding: 0.75rem clamp(1rem, 5vw, 2rem);
+}
+
+.navbar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar__logo {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--sage-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar__logo-img {
+  height: 2rem;
+  width: auto;
+}
+
+.navbar__logo:hover {
+  color: var(--sage);
+}
+
+.navbar__links {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.navbar__links a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--dark-text);
+  text-decoration: none;
+  transition: color var(--transition-base);
+}
+
+.navbar__links a:hover {
+  color: var(--sage-dark);
+}
+
+.navbar__login {
+  padding: 0.4rem 1rem;
+  border: 1.5px solid var(--sage-dark);
+  border-radius: 6px;
+  color: var(--sage-dark) !important;
+}
+
+.navbar__login:hover {
+  background: var(--sage-dark);
+  color: var(--white) !important;
+}
+
+.navbar__toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: var(--dark-text);
+}
+
+.navbar__toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  margin: 5px 0;
+  transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.navbar__toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.navbar__toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar__toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (max-width: 768px) {
+  .navbar__toggle {
+    display: block;
+  }
+
+  .navbar__links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--white);
+    padding: 1rem clamp(1rem, 5vw, 2rem);
+    border-bottom: 1px solid rgba(110, 142, 127, 0.15);
+    gap: 0.75rem;
+  }
+
+  .navbar__links--open {
+    display: flex;
+  }
+}

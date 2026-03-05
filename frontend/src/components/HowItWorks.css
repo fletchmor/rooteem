@@ -1,0 +1,20 @@
+.how-it-works {
+  background: var(--white);
+  padding: var(--section-padding);
+  text-align: center;
+}
+
+.how-it-works__content {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.how-it-works h2 {
+  margin-bottom: 1.25rem;
+}
+
+.how-it-works p {
+  margin: 0 auto;
+  color: #4a5a50;
+  line-height: 1.8;
+}

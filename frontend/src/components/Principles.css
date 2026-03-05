@@ -1,0 +1,45 @@
+.principles {
+  background: var(--sage-muted);
+  padding: var(--section-padding);
+}
+
+.principles h2 {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.principles__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.principles__card {
+  background: var(--white);
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: 0 2px 12px rgba(45, 58, 51, 0.06);
+}
+
+.principles__icon {
+  font-size: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.principles__card h3 {
+  margin-bottom: 0.5rem;
+}
+
+.principles__card p {
+  color: #4a5a50;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .principles__grid {
+    grid-template-columns: 1fr;
+  }
+}

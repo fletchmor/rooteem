@@ -1,0 +1,29 @@
+.kindness {
+  background: var(--cream-light);
+  padding: var(--section-padding);
+  text-align: center;
+}
+
+.kindness__content {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.kindness__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+  margin-bottom: 0.75rem;
+}
+
+.kindness h2 {
+  margin-bottom: 1.25rem;
+}
+
+.kindness p {
+  color: #4a5a50;
+  margin: 0 auto;
+  line-height: 1.8;
+}

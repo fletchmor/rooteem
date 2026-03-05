@@ -1,0 +1,14 @@
+.footer {
+  background: var(--dark-bg);
+  color: rgba(255, 255, 255, 0.6);
+  padding: 2rem clamp(1rem, 5vw, 2rem);
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.footer__brand {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.35rem;
+}
