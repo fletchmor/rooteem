@@ -32,6 +32,21 @@
   width: auto;
 }
 
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sage);
+  text-decoration: none;
+  margin-bottom: 1.25rem;
+}
+
+.login-back:hover {
+  color: var(--sage-dark);
+}
+
 .login-card h1 {
   font-size: 1.8rem;
   margin-bottom: 0.25rem;

@@ -46,6 +46,8 @@ export default function Login() {
           rooteem
         </Link>
 
+        <Link to="/" className="login-back">← Back</Link>
+
         <h1>Welcome back</h1>
         <p className="login-sub">Sign in to your account</p>
 
