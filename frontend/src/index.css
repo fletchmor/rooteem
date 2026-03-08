@@ -37,8 +37,8 @@ html {
   --dark-bg: #1e2a23;
 
   /* Fonts */
-  --font-heading: 'DM Serif Display', Georgia, serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Figtree', system-ui, -apple-system, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
 
   /* Spacing */
   --section-padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 5vw, 2rem);
