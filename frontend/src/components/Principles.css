@@ -21,6 +21,12 @@
   border-radius: 10px;
   padding: 2rem;
   box-shadow: 0 2px 12px rgba(45, 58, 51, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.principles__card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(45, 58, 51, 0.13);
 }
 
 .principles__icon {

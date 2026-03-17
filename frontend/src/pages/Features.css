@@ -1,0 +1,49 @@
+.features-page {
+  min-height: 100vh;
+  background: var(--sage-muted);
+  padding: var(--section-padding);
+}
+
+.features-page__container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.features-page__back {
+  display: inline-block;
+  font-size: 0.95rem;
+  color: var(--sage-dark);
+  text-decoration: none;
+  margin-bottom: 2rem;
+  transition: color var(--transition-base);
+}
+
+.features-page__back:hover {
+  color: var(--sage);
+}
+
+.features-page h1 {
+  margin-bottom: 2rem;
+}
+
+.features-page__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.features-page__list li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 1.05rem;
+  color: #4a5a50;
+  line-height: 1.7;
+}
+
+.features-page__list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--sage);
+}

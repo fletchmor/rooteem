@@ -1,5 +1,5 @@
 .teamwork {
-  background: var(--white);
+  background: var(--sage-muted);
   padding: var(--section-padding);
 }
 
@@ -56,9 +56,20 @@
   margin: 0 auto;
 }
 
-.teamwork__features h3 {
+.teamwork__features-link {
+  display: block;
   text-align: center;
-  margin-bottom: 1.25rem;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--sage-dark);
+  text-decoration: none;
+  transition: color var(--transition-base), letter-spacing var(--transition-base);
+}
+
+.teamwork__features-link:hover {
+  color: var(--sage);
+  letter-spacing: 0.03em;
 }
 
 .teamwork__feature-list {

@@ -5,13 +5,14 @@
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(110, 142, 127, 0.15);
-  padding: 0.75rem clamp(1rem, 5vw, 2rem);
-}
-
-.navbar .container {
+  padding: 0.75rem clamp(1.5rem, 4vw, 3rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.navbar .container {
+  display: contents;
 }
 
 .navbar__logo {

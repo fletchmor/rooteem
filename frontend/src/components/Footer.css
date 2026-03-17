@@ -1,14 +1,27 @@
 .footer {
-  background: var(--dark-bg);
-  color: rgba(255, 255, 255, 0.6);
-  padding: 2rem clamp(1rem, 5vw, 2rem);
-  text-align: center;
+  background: var(--white);
+  color: rgba(0, 0, 0, 0.45);
+  padding: 2rem clamp(1.5rem, 6vw, 5rem);
+  text-align: left;
   font-size: 0.85rem;
 }
 
+.footer .container {
+  display: contents;
+}
+
 .footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--font-heading);
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--dark-text);
   margin-bottom: 0.35rem;
+}
+
+.footer__logo {
+  height: 1.6rem;
+  width: auto;
+  opacity: 0.9;
 }

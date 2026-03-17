@@ -1,17 +1,10 @@
+import { Link } from 'react-router-dom'
 import './Teamwork.css'
 
-const features = [
-  'Task breakdown into steps',
-  'Real-time progress tracking',
-  'Kindness-first check-ins',
-  'Gentle nudges, not nagging',
-  'Shared accountability',
-  'Celebration of wins',
-]
 
 export default function Teamwork() {
   return (
-    <section id="teamwork" className="teamwork">
+    <section id="teamwork" className="teamwork" data-reveal>
       <div className="container">
         <h2>Better Together</h2>
         <p className="teamwork__subtitle">
@@ -39,12 +32,7 @@ export default function Teamwork() {
           </div>
         </div>
         <div className="teamwork__features">
-          <h3>What you get together</h3>
-          <ul className="teamwork__feature-list">
-            {features.map(f => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
+          <Link to="/features" className="teamwork__features-link">What you get together →</Link>
         </div>
       </div>
     </section>

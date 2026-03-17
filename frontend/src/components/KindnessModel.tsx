@@ -2,7 +2,7 @@ import './KindnessModel.css'
 
 export default function KindnessModel() {
   return (
-    <section className="kindness">
+    <section className="kindness" data-reveal>
       <div className="container kindness__content">
         <p className="kindness__label">Proprietary Technology</p>
         <h2>The Kindness Language Model</h2>

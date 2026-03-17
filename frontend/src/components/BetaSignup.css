@@ -1,17 +1,17 @@
 .beta-signup {
-  background: var(--sage-dark);
-  color: var(--white);
+  background: var(--sage-muted);
+  color: var(--dark-text);
   padding: var(--section-padding);
   text-align: center;
 }
 
 .beta-signup h2 {
-  color: var(--white);
+  color: var(--dark-text);
   margin-bottom: 0.75rem;
 }
 
 .beta-signup__subtitle {
-  color: rgba(255, 255, 255, 0.85);
+  color: #4a5a50;
   max-width: 500px;
   margin: 0 auto 2rem;
 }
@@ -26,30 +26,30 @@
 
 .beta-signup__input {
   padding: 0.8rem 1rem;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(74, 107, 90, 0.25);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--white);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--dark-text);
   font-family: var(--font-body);
   font-size: 0.95rem;
   transition: border-color var(--transition-base);
 }
 
 .beta-signup__input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(74, 107, 90, 0.5);
 }
 
 .beta-signup__input:focus {
   outline: none;
-  border-color: var(--cream);
+  border-color: var(--sage-dark);
 }
 
 .beta-signup__submit {
   padding: 0.85rem 1.5rem;
   border: none;
   border-radius: 6px;
-  background: var(--cream);
-  color: var(--dark-text);
+  background: var(--sage-dark);
+  color: var(--white);
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
@@ -58,12 +58,12 @@
 }
 
 .beta-signup__submit:hover {
-  background: #f5d8b8;
+  background: var(--sage);
   transform: translateY(-1px);
 }
 
 .beta-signup__success {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.4);
   border-radius: 8px;
   padding: 1.5rem;
   max-width: 400px;
@@ -77,7 +77,7 @@
 }
 
 .beta-signup__success p:last-child {
-  color: rgba(255, 255, 255, 0.85);
+  color: #4a5a50;
   font-size: 0.95rem;
   margin: 0 auto;
 }

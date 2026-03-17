@@ -2,7 +2,7 @@ import './HowItWorks.css'
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="how-it-works">
+    <section id="how-it-works" className="how-it-works" data-reveal>
       <div className="container how-it-works__content">
         <h2>How It Works</h2>
         <p>

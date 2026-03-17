@@ -21,7 +21,7 @@ const items = [
 
 export default function Hardware() {
   return (
-    <section id="hardware" className="hardware">
+    <section id="hardware" className="hardware" data-reveal>
       <div className="container">
         <h2>The Hardware</h2>
         <p className="hardware__subtitle">

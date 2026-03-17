@@ -25,7 +25,7 @@ const principles = [
 
 export default function Principles() {
   return (
-    <section id="principles" className="principles">
+    <section id="principles" className="principles" data-reveal>
       <div className="container">
         <h2>Core Principles</h2>
         <div className="principles__grid">

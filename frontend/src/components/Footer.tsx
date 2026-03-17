@@ -4,7 +4,10 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <p className="footer__brand">rooteem</p>
+        <div className="footer__brand">
+          <img src="/logo.png" alt="Rooteem logo" className="footer__logo" />
+          rooteem
+        </div>
         <p>&copy; {new Date().getFullYear()} Rooteem. All rights reserved.</p>
       </div>
     </footer>
