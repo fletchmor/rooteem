@@ -30,7 +30,7 @@ export default function Login() {
 
       const data = await res.json()
       if (data.token) localStorage.setItem('token', data.token)
-      navigate('/')
+      navigate('/sam/dashboard')
     } catch {
       setError('Unable to connect. Please try again.')
     } finally {

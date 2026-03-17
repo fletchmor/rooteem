@@ -12,6 +12,12 @@ import BetaSignup from './components/BetaSignup'
 import Footer from './components/Footer'
 import Login from './pages/Login'
 import Features from './pages/Features'
+import WelcomeScreen from './pages/sam/screen1_welcome'
+import GuidedWizard from './pages/sam/screen2_guided_wizard'
+import Dashboard from './pages/sam/screen3_dashboard'
+import TaskEditor from './pages/sam/screen4_task_editor'
+import WeeklyView from './pages/sam/screen5_weekly_view'
+import RewardsConfig from './pages/sam/screen6_rewards_config'
 
 function useScrollReveal() {
   useEffect(() => {
@@ -50,6 +56,12 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/features" element={<Features />} />
+      <Route path="/sam/welcome" element={<WelcomeScreen />} />
+      <Route path="/sam/wizard" element={<GuidedWizard />} />
+      <Route path="/sam/dashboard" element={<Dashboard />} />
+      <Route path="/sam/tasks" element={<TaskEditor />} />
+      <Route path="/sam/weekly" element={<WeeklyView />} />
+      <Route path="/sam/rewards" element={<RewardsConfig />} />
     </Routes>
   )
 }
