@@ -78,6 +78,7 @@ const Dashboard = () => {
   const [activeStu, setActiveStu] = useState(0);
   const [expandedBlock, setExpandedBlock] = useState("morning");
   const [editingTask, setEditingTask] = useState(null);
+  const [editDraft, setEditDraft] = useState(null);
 
   const [taskLimitWarning, setTaskLimitWarning] = useState(null);
   const [limitAcknowledged, setLimitAcknowledged] = useState({});
@@ -120,6 +121,27 @@ const Dashboard = () => {
     addNewTask(blockId);
     setLimitAcknowledged(prev => ({ ...prev, [blockId]: true }));
     setTaskLimitWarning(null);
+  };
+
+  const updateTask = (blockId, tIdx, draft) => {
+    setRoutines(prev => ({
+      ...prev,
+      [blockId]: {
+        ...prev[blockId],
+        tasks: prev[blockId].tasks.map((t, i) => {
+          if (i !== tIdx) return t;
+          return {
+            ...t,
+            name: draft.name,
+            subtasks: draft.subtasks,
+            total: draft.subtasks.length,
+            completed: Math.min(t.completed, draft.subtasks.length),
+          };
+        })
+      }
+    }));
+    setEditingTask(null);
+    setEditDraft(null);
   };
 
   const deleteTask = (blockId, taskIndex) => {
@@ -214,7 +236,7 @@ const Dashboard = () => {
       <div style={{ width: 240, background: COLORS.teal, padding: "20px 0", display: "flex", flexDirection: "column", flexShrink: 0 }}>
         {/* Logo */}
         <div style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)" }}>
-          <div style={{ width: 36, height: 36, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 18, color: COLORS.teal }}>R</div>
+          <img src="/logo.png" alt="Rooteem" style={{ width: 36, height: 36, objectFit: "contain" }} />
           <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>Rooteem</span>
         </div>
 
@@ -527,100 +549,159 @@ const Dashboard = () => {
 
                           {/* Task content */}
                           <div style={{ flex: 1 }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                              <span style={{ fontSize: 15, fontWeight: 600, color: isComplete ? COLORS.green : COLORS.darkText }}>
-                                {task.name}
-                              </span>
-                              {/* Difficulty summary tags — now subtask-level aware */}
-                              {diffSummary.allTeem ? (
-                                <span style={{
-                                  padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600,
-                                  background: COLORS.goldLight, color: "#b8860b",
-                                  display: "inline-flex", alignItems: "center", gap: 3,
-                                }}>
-                                  {"\u{1F91D}"} Teem effort (all)
-                                </span>
-                              ) : diffSummary.teem === 0 ? (
-                                <span style={{
-                                  padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600,
-                                  background: COLORS.greenPale, color: "#2d7a3a",
-                                }}>
-                                  Flying solo
-                                </span>
-                              ) : diffSummary.solo === 0 ? (
-                                <span style={{
-                                  padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600,
-                                  background: COLORS.goldLight, color: "#b8860b",
-                                }}>
-                                  Teem effort
-                                </span>
-                              ) : (
-                                <>
-                                  <span style={{
-                                    padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600,
-                                    background: COLORS.greenPale, color: "#2d7a3a",
-                                  }}>
-                                    {diffSummary.solo} solo
-                                  </span>
-                                  <span style={{
-                                    padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600,
-                                    background: COLORS.goldLight, color: "#b8860b",
-                                  }}>
-                                    {diffSummary.teem} teem
-                                  </span>
-                                </>
-                              )}
-                            </div>
-
-                            {/* Subtask progress bar */}
-                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                              <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border, overflow: "hidden" }}>
-                                <div style={{
-                                  height: "100%", borderRadius: 3,
-                                  width: `${(task.completed / task.total) * 100}%`,
-                                  background: isComplete ? COLORS.green : COLORS.teal,
-                                  transition: "width 0.3s"
-                                }} />
+                            {isEditing && editDraft ? (
+                              /* ── Edit mode ── */
+                              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                                {/* Task name */}
+                                <input
+                                  value={editDraft.name}
+                                  onChange={e => setEditDraft(d => ({ ...d, name: e.target.value }))}
+                                  style={{
+                                    fontSize: 15, fontWeight: 600, fontFamily: "inherit",
+                                    border: `1px solid ${COLORS.teal}`, borderRadius: 8,
+                                    padding: "6px 10px", outline: "none", color: COLORS.darkText,
+                                    width: "100%", boxSizing: "border-box",
+                                  }}
+                                />
+                                {/* Subtasks */}
+                                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                                  {editDraft.subtasks.map((st, sIdx) => (
+                                    <div key={sIdx} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                                      <input
+                                        value={st.n}
+                                        onChange={e => setEditDraft(d => ({
+                                          ...d,
+                                          subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, n: e.target.value } : s)
+                                        }))}
+                                        placeholder="Step name"
+                                        style={{
+                                          flex: 1, fontSize: 12, fontFamily: "inherit",
+                                          border: `1px solid ${COLORS.border}`, borderRadius: 6,
+                                          padding: "4px 8px", outline: "none", color: COLORS.darkText,
+                                        }}
+                                      />
+                                      <input
+                                        type="number"
+                                        min="1"
+                                        value={st.m}
+                                        onChange={e => setEditDraft(d => ({
+                                          ...d,
+                                          subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, m: parseInt(e.target.value) || 1 } : s)
+                                        }))}
+                                        style={{
+                                          width: 52, fontSize: 12, fontFamily: "inherit",
+                                          border: `1px solid ${COLORS.border}`, borderRadius: 6,
+                                          padding: "4px 6px", outline: "none", color: COLORS.darkText, textAlign: "center",
+                                        }}
+                                      />
+                                      <span style={{ fontSize: 11, color: COLORS.lightText }}>min</span>
+                                      <button
+                                        onClick={() => setEditDraft(d => ({ ...d, subtasks: d.subtasks.filter((_, i) => i !== sIdx) }))}
+                                        style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: COLORS.red, padding: "2px 4px", lineHeight: 1 }}
+                                        title="Remove step"
+                                      >✕</button>
+                                    </div>
+                                  ))}
+                                </div>
+                                {/* Add step */}
+                                <button
+                                  onClick={() => setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] }))}
+                                  style={{
+                                    background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 8,
+                                    padding: "6px", width: "100%", color: COLORS.teal, fontSize: 12,
+                                    fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+                                  }}
+                                >+ Add step</button>
+                                {/* Save / Cancel */}
+                                <div style={{ display: "flex", gap: 8 }}>
+                                  <button
+                                    onClick={() => updateTask(blockId, tIdx, editDraft)}
+                                    style={{
+                                      background: COLORS.teal, color: COLORS.white, border: "none",
+                                      borderRadius: 8, padding: "6px 16px", fontSize: 12, fontWeight: 600,
+                                      cursor: "pointer", fontFamily: "inherit",
+                                    }}
+                                  >Save</button>
+                                  <button
+                                    onClick={() => { setEditingTask(null); setEditDraft(null); }}
+                                    style={{
+                                      background: COLORS.white, color: COLORS.lightText,
+                                      border: `1px solid ${COLORS.border}`, borderRadius: 8,
+                                      padding: "6px 16px", fontSize: 12, fontWeight: 600,
+                                      cursor: "pointer", fontFamily: "inherit",
+                                    }}
+                                  >Cancel</button>
+                                </div>
                               </div>
-                              <span style={{ fontSize: 12, color: COLORS.lightText, fontWeight: 500, whiteSpace: "nowrap" }}>
-                                {task.completed}/{task.total}
-                              </span>
-                            </div>
-
-                            {/* Total task time */}
-                            <div style={{ fontSize: 11, color: COLORS.lightText, marginTop: 4 }}>
-                              {"\u23F1\uFE0F"} {task.subtasks.reduce((sum, s) => sum + s.m, 0)} min total
-                            </div>
-
-                            {/* Subtask list with time and per-subtask difficulty indicator */}
-                            <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 4 }}>
-                              {task.subtasks.map((st, sIdx) => {
-                                const effectiveD = getEffectiveDifficulty(task, st);
-                                return (
-                                  <span key={sIdx} style={{
-                                    fontSize: 11, padding: "2px 8px", borderRadius: 6,
-                                    background: sIdx < task.completed ? COLORS.greenPale : "#f5f5f5",
-                                    color: sIdx < task.completed ? COLORS.green : COLORS.warmGray,
-                                    fontWeight: sIdx < task.completed ? 600 : 400,
-                                    display: "inline-flex", alignItems: "center", gap: 4,
-                                    borderLeft: `3px solid ${effectiveD === "teem" ? COLORS.gold : COLORS.green}`,
-                                  }}>
-                                    {sIdx < task.completed ? "\u2713 " : ""}{st.n}
-                                    <span style={{
-                                      fontSize: 9, padding: "0 4px", borderRadius: 4, fontWeight: 600,
-                                      background: sIdx < task.completed ? COLORS.green : COLORS.tealPale,
-                                      color: sIdx < task.completed ? COLORS.white : COLORS.teal,
-                                    }}>{st.m}m</span>
+                            ) : (
+                              /* ── View mode ── */
+                              <>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                                  <span style={{ fontSize: 15, fontWeight: 600, color: isComplete ? COLORS.green : COLORS.darkText }}>
+                                    {task.name}
                                   </span>
-                                );
-                              })}
-                            </div>
+                                  {diffSummary.allTeem ? (
+                                    <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b", display: "inline-flex", alignItems: "center", gap: 3 }}>
+                                      {"\u{1F91D}"} Teem effort (all)
+                                    </span>
+                                  ) : diffSummary.teem === 0 ? (
+                                    <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>
+                                      Flying solo
+                                    </span>
+                                  ) : diffSummary.solo === 0 ? (
+                                    <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>
+                                      Teem effort
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diffSummary.solo} solo</span>
+                                      <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diffSummary.teem} teem</span>
+                                    </>
+                                  )}
+                                </div>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                  <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border, overflow: "hidden" }}>
+                                    <div style={{ height: "100%", borderRadius: 3, width: `${(task.completed / task.total) * 100}%`, background: isComplete ? COLORS.green : COLORS.teal, transition: "width 0.3s" }} />
+                                  </div>
+                                  <span style={{ fontSize: 12, color: COLORS.lightText, fontWeight: 500, whiteSpace: "nowrap" }}>{task.completed}/{task.total}</span>
+                                </div>
+                                <div style={{ fontSize: 11, color: COLORS.lightText, marginTop: 4 }}>
+                                  {"\u23F1\uFE0F"} {task.subtasks.reduce((sum, s) => sum + s.m, 0)} min total
+                                </div>
+                                <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 4 }}>
+                                  {task.subtasks.map((st, sIdx) => {
+                                    const effectiveD = getEffectiveDifficulty(task, st);
+                                    return (
+                                      <span key={sIdx} style={{
+                                        fontSize: 11, padding: "2px 8px", borderRadius: 6,
+                                        background: sIdx < task.completed ? COLORS.greenPale : "#f5f5f5",
+                                        color: sIdx < task.completed ? COLORS.green : COLORS.warmGray,
+                                        fontWeight: sIdx < task.completed ? 600 : 400,
+                                        display: "inline-flex", alignItems: "center", gap: 4,
+                                        borderLeft: `3px solid ${effectiveD === "teem" ? COLORS.gold : COLORS.green}`,
+                                      }}>
+                                        {sIdx < task.completed ? "\u2713 " : ""}{st.n}
+                                        <span style={{ fontSize: 9, padding: "0 4px", borderRadius: 4, fontWeight: 600, background: sIdx < task.completed ? COLORS.green : COLORS.tealPale, color: sIdx < task.completed ? COLORS.white : COLORS.teal }}>{st.m}m</span>
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              </>
+                            )}
                           </div>
 
                           {/* Edit & Delete icons */}
                           <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                             <button
-                              onClick={() => setEditingTask(isEditing ? null : `${blockId}-${tIdx}`)}
+                              onClick={() => {
+                                if (isEditing) {
+                                  setEditingTask(null);
+                                  setEditDraft(null);
+                                } else {
+                                  setEditingTask(`${blockId}-${tIdx}`);
+                                  setEditDraft({ name: task.name, subtasks: task.subtasks.map(s => ({ ...s })) });
+                                }
+                              }}
                               title="Edit task"
                               style={{
                                 background: "none", border: "none", borderRadius: 6,
