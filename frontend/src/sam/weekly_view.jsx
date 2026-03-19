@@ -1,105 +1,12 @@
 import { useState } from "react";
+import { useRoutines, getTodayIndex } from "./RoutinesContext";
 import { useNavigate } from "react-router-dom";
-
-const COLORS = {
-  teal: "#468f94",
-  tealLight: "#5ba8ad",
-  tealPale: "#e8f4f5",
-  gold: "#fac36e",
-  goldLight: "#fdf3e0",
-  green: "#94c08e",
-  greenPale: "#eef6ec",
-  white: "#ffffff",
-  offWhite: "#f8f6f1",
-  darkText: "#2d3436",
-  lightText: "#636e72",
-  border: "#dfe6e9",
-  warmGray: "#b2bec3",
-  red: "#e17055",
-  redPale: "#ffecea",
-};
-
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const DAYS_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-const BLOCK_META = {
-  morning: { label: "Morning", icon: "\u2600\uFE0F", color: "#fff8e1" },
-  midday: { label: "Midday", icon: "\u{1F324}\uFE0F", color: "#e8f5e9" },
-  evening: { label: "Evening", icon: "\u{1F319}", color: "#e3f2fd" },
-  night: { label: "Nighttime", icon: "\u{1F30C}", color: "#ede7f6" },
-};
-
-// Reusing the same data model from Screen 4 — subtask-level difficulty
-const makeDefaultRoutine = () => ({
-  morning: [
-    { name: "Wake up", allTeem: false, subtasks: [{n:"Get out of bed",m:2,d:"solo"},{n:"Stretch",m:2,d:"solo"},{n:"Use the bathroom",m:3,d:"solo"},{n:"Wash face",m:2,d:"solo"}] },
-    { name: "Get ready", allTeem: false, subtasks: [{n:"Brush teeth",m:3,d:"solo"},{n:"Comb hair",m:2,d:"solo"},{n:"Get dressed",m:5,d:"teem"},{n:"Put on shoes",m:2,d:"solo"}] },
-    { name: "Breakfast", allTeem: false, subtasks: [{n:"Sit at table",m:1,d:"solo"},{n:"Eat breakfast",m:15,d:"solo"},{n:"Clear plate",m:2,d:"solo"}] },
-    { name: "Head out", allTeem: true, subtasks: [{n:"Check backpack",m:3,d:"teem"},{n:"Grab lunch",m:2,d:"teem"},{n:"Jacket",m:1,d:"teem"},{n:"Say goodbye",m:1,d:"teem"}] },
-  ],
-  midday: [
-    { name: "After school", allTeem: false, subtasks: [{n:"Unpack backpack",m:3,d:"solo"},{n:"Put away lunch box",m:2,d:"solo"},{n:"Change clothes",m:5,d:"solo"},{n:"Have a snack",m:10,d:"solo"}] },
-    { name: "Homework time", allTeem: false, subtasks: [{n:"Gather supplies",m:3,d:"teem"},{n:"Review assignments",m:5,d:"teem"},{n:"Work 20 min",m:20,d:"solo"},{n:"Take a break",m:5,d:"solo"}] },
-  ],
-  evening: [
-    { name: "Dinner", allTeem: false, subtasks: [{n:"Wash hands",m:2,d:"solo"},{n:"Set table",m:3,d:"solo"},{n:"Eat together",m:20,d:"solo"},{n:"Clear plate",m:2,d:"solo"}] },
-    { name: "Wind down", allTeem: false, subtasks: [{n:"Pick up belongings",m:5,d:"solo"},{n:"Choose tomorrow's clothes",m:3,d:"solo"},{n:"Pack backpack",m:5,d:"solo"}] },
-  ],
-  night: [
-    { name: "Bedtime routine", allTeem: false, subtasks: [{n:"Bath or shower",m:15,d:"teem"},{n:"Brush teeth",m:3,d:"solo"},{n:"Pajamas",m:3,d:"solo"},{n:"Pick a story",m:2,d:"solo"}] },
-    { name: "Settle in", allTeem: false, subtasks: [{n:"Get into bed",m:2,d:"solo"},{n:"Lights dimmed",m:1,d:"solo"},{n:"Deep breaths",m:3,d:"solo"},{n:"Goodnight!",m:1,d:"solo"}] },
-  ],
-});
-
-const initWeek = () => {
-  const week = {};
-  DAYS.forEach(d => { week[d] = makeDefaultRoutine(); });
-  week["Sat"] = {
-    morning: [
-      { name: "Sleep in", allTeem: false, subtasks: [{n:"Rest",m:30,d:"solo"},{n:"Stretch",m:5,d:"solo"}] },
-      { name: "Weekend breakfast", allTeem: true, subtasks: [{n:"Help cook",m:10,d:"teem"},{n:"Eat together",m:20,d:"teem"},{n:"Clean up",m:5,d:"teem"}] },
-    ],
-    midday: [
-      { name: "Free play", allTeem: false, subtasks: [{n:"Choose activity",m:5,d:"solo"},{n:"Play",m:45,d:"solo"},{n:"Tidy up",m:5,d:"solo"}] },
-      { name: "Math tutoring", allTeem: false, subtasks: [{n:"Review last week",m:5,d:"solo"},{n:"Practice problems",m:25,d:"teem"},{n:"Ask questions",m:10,d:"teem"}] },
-    ],
-    evening: [
-      { name: "Family time", allTeem: false, subtasks: [{n:"Board game or movie",m:45,d:"solo"},{n:"Snack",m:10,d:"solo"}] },
-    ],
-    night: [
-      { name: "Bedtime routine", allTeem: false, subtasks: [{n:"Bath or shower",m:15,d:"teem"},{n:"Brush teeth",m:3,d:"solo"},{n:"Pajamas",m:3,d:"solo"},{n:"Pick a story",m:2,d:"solo"}] },
-    ],
-  };
-  week["Sun"] = {
-    morning: [
-      { name: "Sleep in", allTeem: false, subtasks: [{n:"Rest",m:30,d:"solo"},{n:"Stretch",m:5,d:"solo"}] },
-      { name: "Weekend breakfast", allTeem: false, subtasks: [{n:"Eat together",m:20,d:"solo"},{n:"Clean up",m:5,d:"solo"}] },
-    ],
-    midday: [
-      { name: "Free play", allTeem: false, subtasks: [{n:"Choose activity",m:5,d:"solo"},{n:"Play",m:60,d:"solo"},{n:"Tidy up",m:5,d:"solo"}] },
-    ],
-    evening: [
-      { name: "Prep for the week", allTeem: false, subtasks: [{n:"Pick outfits",m:10,d:"solo"},{n:"Check school calendar",m:5,d:"teem"},{n:"Pack backpack",m:5,d:"solo"}] },
-      { name: "Family time", allTeem: false, subtasks: [{n:"Board game or movie",m:45,d:"solo"},{n:"Snack",m:10,d:"solo"}] },
-    ],
-    night: [
-      { name: "Bedtime routine", allTeem: false, subtasks: [{n:"Bath or shower",m:15,d:"teem"},{n:"Brush teeth",m:3,d:"solo"},{n:"Pajamas",m:3,d:"solo"},{n:"Pick a story",m:2,d:"solo"}] },
-      { name: "Settle in", allTeem: false, subtasks: [{n:"Get into bed",m:2,d:"solo"},{n:"Lights dimmed",m:1,d:"solo"},{n:"Deep breaths",m:3,d:"solo"},{n:"Goodnight!",m:1,d:"solo"}] },
-    ],
-  };
-  return week;
-};
-
-const getDifficultySummary = (task) => {
-  if (task.allTeem) return { solo: 0, teem: task.subtasks.length, allTeem: true };
-  const solo = task.subtasks.filter(s => s.d === "solo").length;
-  const teem = task.subtasks.filter(s => s.d === "teem").length;
-  return { solo, teem, allTeem: false };
-};
+import { COLORS, DAYS, DAYS_FULL, BLOCK_META, getDifficultySummary, getTaskMinutes, getBlockMinutes } from "./utils";
 
 const WeeklyView = () => {
   const navigate = useNavigate();
-  const [weekRoutines, setWeekRoutines] = useState(initWeek);
+  const { weekRoutines, setWeekRoutines } = useRoutines();
+  const todayIndex = getTodayIndex();
   const [activeBlock, setActiveBlock] = useState("morning"); // which time block row to show
   const [viewMode, setViewMode] = useState("block"); // "block" = one block at a time, "overview" = all blocks condensed
   const [notification, setNotification] = useState(null);
@@ -180,7 +87,7 @@ const WeeklyView = () => {
     Object.values(routine).forEach(tasks => {
       totalTasks += tasks.length;
       tasks.forEach(t => {
-        totalMin += t.subtasks.reduce((s, st) => s + st.m, 0);
+        totalMin += getTaskMinutes(t);
         if (t.allTeem) { totalTeem += t.subtasks.length; }
         else {
           totalSolo += t.subtasks.filter(st => st.d === "solo").length;
@@ -421,7 +328,7 @@ const WeeklyView = () => {
         const task = weekRoutines[detailPopup.day]?.[detailPopup.block]?.[detailPopup.taskIdx];
         if (!task) return null;
         const diffSummary = getDifficultySummary(task);
-        const totalMin = task.subtasks.reduce((s, st) => s + st.m, 0);
+        const totalMin = getTaskMinutes(task);
         return (
           <div style={{
             position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)", zIndex: 50,
@@ -507,9 +414,9 @@ const WeeklyView = () => {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 10 }}>
               {DAYS.map((day, dIdx) => {
                 const tasks = weekRoutines[day][activeBlock] || [];
-                const totalMin = tasks.reduce((s, t) => t.subtasks.reduce((ss, st) => ss + st.m, s), 0);
+                const totalMin = getBlockMinutes(tasks);
                 const dayStats = getDayStats(day);
-                const isToday = dIdx === 3; // Wed = "today" for demo
+                const isToday = dIdx === todayIndex;
 
                 return (
                   <div key={day} style={{
@@ -543,7 +450,7 @@ const WeeklyView = () => {
                       )}
                       {tasks.map((task, tIdx) => {
                         const diff = getDifficultySummary(task);
-                        const tMin = task.subtasks.reduce((s, st) => s + st.m, 0);
+                        const tMin = getTaskMinutes(task);
                         const hKey = `${day}-${activeBlock}-${tIdx}`;
                         const isHovered = hoveredTask === hKey;
 
@@ -681,7 +588,7 @@ const WeeklyView = () => {
                     {Object.entries(BLOCK_META).map(([blockId, meta]) => {
                       const tasks = routine[blockId] || [];
                       if (tasks.length === 0) return null;
-                      const blockMin = tasks.reduce((s, t) => t.subtasks.reduce((ss, st) => ss + st.m, s), 0);
+                      const blockMin = getBlockMinutes(tasks);
 
                       return (
                         <div key={blockId} style={{ marginBottom: 8 }}>
@@ -714,7 +621,7 @@ const WeeklyView = () => {
                                   {task.name}
                                 </span>
                                 <span style={{ fontSize: 9, color: COLORS.lightText, whiteSpace: "nowrap" }}>
-                                  {task.subtasks.reduce((s, st) => s + st.m, 0)}m
+                                  {getTaskMinutes(task)}m
                                 </span>
                               </div>
                             );

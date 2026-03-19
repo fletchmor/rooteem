@@ -1,80 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useRoutines, getTodayIndex } from "./RoutinesContext";
 import { useNavigate } from "react-router-dom";
-
-const COLORS = {
-  teal: "#468f94",
-  tealLight: "#5ba8ad",
-  tealPale: "#e8f4f5",
-  gold: "#fac36e",
-  goldLight: "#fdf3e0",
-  green: "#94c08e",
-  greenPale: "#eef6ec",
-  white: "#ffffff",
-  offWhite: "#f8f6f1",
-  darkText: "#2d3436",
-  lightText: "#636e72",
-  border: "#dfe6e9",
-  warmGray: "#b2bec3",
-  red: "#e17055",
-  redPale: "#ffecea",
-};
-
-const DAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const DAYS_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-// Updated data model: difficulty at subtask level with `d` field, task has `allTeem` override
-const INITIAL_ROUTINES = {
-  morning: {
-    label: "Morning", icon: "\u2600\uFE0F", time: "7:00 AM",
-    tasks: [
-      { name: "Wake up", allTeem: false, subtasks: [{n:"Get out of bed",m:2,d:"solo"},{n:"Stretch",m:2,d:"solo"},{n:"Use the bathroom",m:3,d:"solo"},{n:"Wash face",m:2,d:"solo"}], completed: 4, total: 4 },
-      { name: "Get ready", allTeem: false, subtasks: [{n:"Brush teeth",m:3,d:"solo"},{n:"Comb hair",m:2,d:"solo"},{n:"Get dressed",m:5,d:"teem"},{n:"Put on shoes",m:2,d:"solo"}], completed: 2, total: 4 },
-      { name: "Breakfast", allTeem: false, subtasks: [{n:"Sit at table",m:1,d:"solo"},{n:"Eat breakfast",m:15,d:"solo"},{n:"Clear plate",m:2,d:"solo"}], completed: 0, total: 3 },
-      { name: "Head out", allTeem: true, subtasks: [{n:"Check backpack",m:3,d:"teem"},{n:"Grab lunch",m:2,d:"teem"},{n:"Jacket",m:1,d:"teem"},{n:"Say goodbye",m:1,d:"teem"}], completed: 0, total: 4 },
-      { name: "Tidy room", allTeem: false, subtasks: [{n:"Make bed",m:3,d:"solo"},{n:"Pick up toys",m:5,d:"solo"},{n:"Put books away",m:3,d:"solo"}], completed: 0, total: 3 },
-    ]
-  },
-  midday: {
-    label: "Midday", icon: "\u{1F324}\uFE0F", time: "3:30 PM",
-    tasks: [
-      { name: "After school", allTeem: false, subtasks: [{n:"Unpack backpack",m:3,d:"solo"},{n:"Put away lunch box",m:2,d:"solo"},{n:"Change clothes",m:5,d:"solo"},{n:"Have a snack",m:10,d:"solo"}], completed: 0, total: 4 },
-      { name: "Homework time", allTeem: false, subtasks: [{n:"Gather supplies",m:3,d:"teem"},{n:"Review assignments",m:5,d:"teem"},{n:"Work 20 min",m:20,d:"solo"},{n:"Take a break",m:5,d:"solo"}], completed: 0, total: 4 },
-    ]
-  },
-  evening: {
-    label: "Evening", icon: "\u{1F319}", time: "6:00 PM",
-    tasks: [
-      { name: "Dinner", allTeem: false, subtasks: [{n:"Wash hands",m:2,d:"solo"},{n:"Set table",m:3,d:"solo"},{n:"Eat together",m:20,d:"solo"},{n:"Clear plate",m:2,d:"solo"}], completed: 0, total: 4 },
-      { name: "Wind down", allTeem: false, subtasks: [{n:"Pick up belongings",m:5,d:"solo"},{n:"Choose tomorrow's clothes",m:3,d:"solo"},{n:"Pack backpack",m:5,d:"solo"}], completed: 0, total: 3 },
-    ]
-  },
-  night: {
-    label: "Nighttime", icon: "\u{1F30C}", time: "8:00 PM",
-    tasks: [
-      { name: "Bedtime routine", allTeem: false, subtasks: [{n:"Bath or shower",m:15,d:"teem"},{n:"Brush teeth",m:3,d:"solo"},{n:"Pajamas",m:3,d:"solo"},{n:"Pick a story",m:2,d:"solo"}], completed: 0, total: 4 },
-      { name: "Settle in", allTeem: false, subtasks: [{n:"Get into bed",m:2,d:"solo"},{n:"Lights dimmed",m:1,d:"solo"},{n:"Deep breaths",m:3,d:"solo"},{n:"Goodnight!",m:1,d:"solo"}], completed: 0, total: 4 },
-    ]
-  },
-};
-
-// Helper: get difficulty summary for a task
-const getDifficultySummary = (task) => {
-  if (task.allTeem) return { solo: 0, teem: task.subtasks.length, allTeem: true };
-  const solo = task.subtasks.filter(s => s.d === "solo").length;
-  const teem = task.subtasks.filter(s => s.d === "teem").length;
-  return { solo, teem, allTeem: false };
-};
-
-// Helper: get effective difficulty for display
-const getEffectiveDifficulty = (task, subtask) => {
-  return task.allTeem ? "teem" : subtask.d;
-};
+import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [saiaTip, setSaiaTip] = useState("");
   const [saiaTipLoading, setSaiaTipLoading] = useState(false);
-  const [selectedDay, setSelectedDay] = useState(2); // Wednesday
+  const [selectedDay, setSelectedDay] = useState(getTodayIndex);
   const [activeStu, setActiveStu] = useState(0);
   const [expandedBlock, setExpandedBlock] = useState("morning");
   const [editingTask, setEditingTask] = useState(null);
@@ -86,20 +19,38 @@ const Dashboard = () => {
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
   const [showSettings, setShowSettings] = useState(false);
-  const [routines, setRoutines] = useState(INITIAL_ROUTINES);
+  const { weekRoutines, setWeekRoutines } = useRoutines();
+  const dayKey = DAYS_SHORT[selectedDay];
+
+  const routines = useMemo(() => {
+    const dayData = weekRoutines[dayKey] || {};
+    return Object.fromEntries(
+      Object.entries(BLOCK_META).map(([blockId, meta]) => [
+        blockId,
+        {
+          ...meta,
+          tasks: (dayData[blockId] || []).map(task => ({
+            ...task,
+            completed: 0,
+            total: task.subtasks.length,
+          })),
+        },
+      ])
+    );
+  }, [weekRoutines, dayKey]);
 
   const addNewTask = (blockId) => {
-    const block = routines[blockId];
     const newTask = {
-      name: `New task ${block.tasks.length + 1}`,
+      name: `New task ${(weekRoutines[dayKey]?.[blockId] || []).length + 1}`,
       allTeem: false,
       subtasks: [{n:"Step 1",m:5,d:"solo"},{n:"Step 2",m:5,d:"solo"}],
-      completed: 0,
-      total: 2,
     };
-    setRoutines(prev => ({
+    setWeekRoutines(prev => ({
       ...prev,
-      [blockId]: { ...prev[blockId], tasks: [...prev[blockId].tasks, newTask] }
+      [dayKey]: {
+        ...prev[dayKey],
+        [blockId]: [...(prev[dayKey]?.[blockId] || []), newTask],
+      },
     }));
   };
 
@@ -124,33 +75,26 @@ const Dashboard = () => {
   };
 
   const updateTask = (blockId, tIdx, draft) => {
-    setRoutines(prev => ({
+    setWeekRoutines(prev => ({
       ...prev,
-      [blockId]: {
-        ...prev[blockId],
-        tasks: prev[blockId].tasks.map((t, i) => {
-          if (i !== tIdx) return t;
-          return {
-            ...t,
-            name: draft.name,
-            subtasks: draft.subtasks,
-            total: draft.subtasks.length,
-            completed: Math.min(t.completed, draft.subtasks.length),
-          };
-        })
-      }
+      [dayKey]: {
+        ...prev[dayKey],
+        [blockId]: prev[dayKey][blockId].map((t, i) =>
+          i !== tIdx ? t : { name: draft.name, allTeem: t.allTeem, subtasks: draft.subtasks }
+        ),
+      },
     }));
     setEditingTask(null);
     setEditDraft(null);
   };
 
   const deleteTask = (blockId, taskIndex) => {
-    setRoutines(prev => ({
+    setWeekRoutines(prev => ({
       ...prev,
-      [blockId]: {
-        ...prev[blockId],
-        tasks: prev[blockId].tasks.filter((_, i) => i !== taskIndex)
-      }
+      [dayKey]: {
+        ...prev[dayKey],
+        [blockId]: prev[dayKey][blockId].filter((_, i) => i !== taskIndex),
+      },
     }));
   };
 
@@ -666,7 +610,7 @@ const Dashboard = () => {
                                   <span style={{ fontSize: 12, color: COLORS.lightText, fontWeight: 500, whiteSpace: "nowrap" }}>{task.completed}/{task.total}</span>
                                 </div>
                                 <div style={{ fontSize: 11, color: COLORS.lightText, marginTop: 4 }}>
-                                  {"\u23F1\uFE0F"} {task.subtasks.reduce((sum, s) => sum + s.m, 0)} min total
+                                  {"\u23F1\uFE0F"} {getTaskMinutes(task)} min total
                                 </div>
                                 <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 4 }}>
                                   {task.subtasks.map((st, sIdx) => {

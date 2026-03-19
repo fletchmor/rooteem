@@ -12,12 +12,18 @@ import BetaSignup from './components/BetaSignup'
 import Footer from './components/Footer'
 import Login from './pages/Login'
 import Features from './pages/Features'
-import WelcomeScreen from './sam/screen1_welcome'
-import GuidedWizard from './sam/screen2_guided_wizard'
-import Dashboard from './sam/screen3_dashboard'
-import TaskEditor from './sam/screen4_task_editor'
-import WeeklyView from './sam/screen5_weekly_view'
-import RewardsConfig from './sam/screen6_rewards_config'
+import WelcomeScreen from './sam/welcome'
+import GuidedWizard from './sam/guided_wizard'
+import Dashboard from './sam/dashboard'
+import TaskEditor from './sam/task_editor'
+import WeeklyView from './sam/weekly_view'
+import RewardsConfig from './sam/rewards_config'
+import { RoutinesProvider } from './sam/RoutinesContext'
+import { Outlet } from 'react-router-dom'
+
+function SamLayout() {
+  return <RoutinesProvider><Outlet /></RoutinesProvider>
+}
 
 function useScrollReveal() {
   useEffect(() => {
@@ -56,12 +62,14 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/features" element={<Features />} />
-      <Route path="/sam/welcome" element={<WelcomeScreen />} />
-      <Route path="/sam/wizard" element={<GuidedWizard />} />
-      <Route path="/sam/dashboard" element={<Dashboard />} />
-      <Route path="/sam/tasks" element={<TaskEditor />} />
-      <Route path="/sam/weekly" element={<WeeklyView />} />
-      <Route path="/sam/rewards" element={<RewardsConfig />} />
+      <Route element={<SamLayout />}>
+        <Route path="/sam/welcome" element={<WelcomeScreen />} />
+        <Route path="/sam/wizard" element={<GuidedWizard />} />
+        <Route path="/sam/dashboard" element={<Dashboard />} />
+        <Route path="/sam/tasks" element={<TaskEditor />} />
+        <Route path="/sam/weekly" element={<WeeklyView />} />
+        <Route path="/sam/rewards" element={<RewardsConfig />} />
+      </Route>
     </Routes>
   )
 }
