@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRoutines } from "./RoutinesContext";
+import { useRoutines, getTodayIndex } from "./RoutinesContext";
 import { useNavigate } from "react-router-dom";
 import { COLORS, DAYS, DAYS_FULL, BLOCK_META, getDifficultySummary, getTaskMinutes, getBlockMinutes } from "./utils";
 
@@ -25,7 +25,7 @@ const findRecurringTasks = (weekRoutines) => {
 
 const TaskEditor = () => {
   const navigate = useNavigate();
-  const [selectedDay, setSelectedDay] = useState(0);
+  const [selectedDay, setSelectedDay] = useState(getTodayIndex);
   const [activeBlock, setActiveBlock] = useState("morning");
   const { weekRoutines, setWeekRoutines } = useRoutines();
   const [editingTaskIdx, setEditingTaskIdx] = useState(null);

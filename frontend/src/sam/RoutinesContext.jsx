@@ -2,6 +2,11 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { DAYS, getTodayIndex } from "./utils";
 export { getTodayIndex };
 
+export const STUS = [
+  { name: "Maya", age: 8 },
+  { name: "Leo", age: 12 },
+];
+
 const makeDefaultRoutine = () => ({
   morning: [
     { name: "Wake up", allTeem: false, subtasks: [{n:"Get out of bed",m:2,d:"solo"},{n:"Stretch",m:2,d:"solo"},{n:"Use the bathroom",m:3,d:"solo"},{n:"Wash face",m:2,d:"solo"}] },
@@ -47,22 +52,43 @@ const initWeek = () => {
   return week;
 };
 
+const initAllStus = () => {
+  const data = {};
+  STUS.forEach(stu => { data[stu.name] = initWeek(); });
+  return data;
+};
+
 const RoutinesContext = createContext(null);
 
 export const RoutinesProvider = ({ children }) => {
-  const [weekRoutines, setWeekRoutines] = useState(() => {
+  const [allRoutines, setAllRoutines] = useState(() => {
     try {
-      const saved = localStorage.getItem("rooteem_week_routines");
-      return saved ? JSON.parse(saved) : initWeek();
-    } catch { return initWeek(); }
+      const saved = localStorage.getItem("rooteem_week_routines_v2");
+      return saved ? JSON.parse(saved) : initAllStus();
+    } catch { return initAllStus(); }
   });
 
+  const [activeStu, setActiveStu] = useState(0);
+
   useEffect(() => {
-    localStorage.setItem("rooteem_week_routines", JSON.stringify(weekRoutines));
-  }, [weekRoutines]);
+    localStorage.setItem("rooteem_week_routines_v2", JSON.stringify(allRoutines));
+  }, [allRoutines]);
+
+  const stuName = STUS[activeStu].name;
+
+  const weekRoutines = allRoutines[stuName] ?? initWeek();
+
+  const setWeekRoutines = (updater) => {
+    setAllRoutines(prev => ({
+      ...prev,
+      [stuName]: typeof updater === "function"
+        ? updater(prev[stuName] ?? initWeek())
+        : updater,
+    }));
+  };
 
   return (
-    <RoutinesContext.Provider value={{ weekRoutines, setWeekRoutines }}>
+    <RoutinesContext.Provider value={{ weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus: STUS }}>
       {children}
     </RoutinesContext.Provider>
   );

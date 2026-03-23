@@ -8,7 +8,6 @@ const Dashboard = () => {
   const [saiaTip, setSaiaTip] = useState("");
   const [saiaTipLoading, setSaiaTipLoading] = useState(false);
   const [selectedDay, setSelectedDay] = useState(getTodayIndex);
-  const [activeStu, setActiveStu] = useState(0);
   const [expandedBlock, setExpandedBlock] = useState("morning");
   const [editingTask, setEditingTask] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
@@ -19,7 +18,7 @@ const Dashboard = () => {
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
   const [showSettings, setShowSettings] = useState(false);
-  const { weekRoutines, setWeekRoutines } = useRoutines();
+  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
   const routines = useMemo(() => {
@@ -88,7 +87,7 @@ const Dashboard = () => {
     setEditDraft(null);
   };
 
-  const deleteTask = (blockId, taskIndex) => {
+const deleteTask = (blockId, taskIndex) => {
     setWeekRoutines(prev => ({
       ...prev,
       [dayKey]: {
@@ -98,10 +97,6 @@ const Dashboard = () => {
     }));
   };
 
-  const stus = [
-    { name: "Maya", age: 8 },
-    { name: "Leo", age: 12 },
-  ];
   const stu = stus[activeStu];
 
   const fetchSaiaTip = useCallback((signal) => {
@@ -180,8 +175,21 @@ const Dashboard = () => {
       <div style={{ width: 240, background: COLORS.teal, padding: "20px 0", display: "flex", flexDirection: "column", flexShrink: 0 }}>
         {/* Logo */}
         <div style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)" }}>
-          <img src="/logo.png" alt="Rooteem" style={{ width: 36, height: 36, objectFit: "contain" }} />
+          <img src="/logo.png" alt="Rooteem" style={{ width: 36, height: 36, objectFit: "contain", mixBlendMode: "multiply" }} />
           <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>Rooteem</span>
+          <button
+            onClick={() => navigate("/")}
+            title="Home"
+            style={{
+              marginLeft: "auto", background: "rgba(255,255,255,0.1)", border: "none",
+              borderRadius: 8, padding: "4px 10px", color: "rgba(255,255,255,0.6)",
+              fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+            }}
+            onMouseEnter={e => e.currentTarget.style.color = COLORS.white}
+            onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.6)"}
+          >
+            ← Return to Home
+          </button>
         </div>
 
         {/* Stu Switcher */}
@@ -191,10 +199,13 @@ const Dashboard = () => {
             <div
               key={i}
               onClick={() => setActiveStu(i)}
+              onMouseEnter={e => { if (activeStu !== i) e.currentTarget.style.background = "rgba(255,255,255,0.08)"; }}
+              onMouseLeave={e => { if (activeStu !== i) e.currentTarget.style.background = "transparent"; }}
               style={{
                 display: "flex", alignItems: "center", gap: 10, padding: "10px 12px",
                 borderRadius: 10, cursor: "pointer", marginBottom: 4,
                 background: activeStu === i ? "rgba(255,255,255,0.15)" : "transparent",
+                transition: "background 0.15s",
               }}
             >
               <div style={{
@@ -226,12 +237,15 @@ const Dashboard = () => {
             <div
               key={i}
               onClick={item.onClick}
+              onMouseEnter={e => { if (!item.active) { e.currentTarget.style.background = "rgba(255,255,255,0.08)"; e.currentTarget.style.color = COLORS.white; } }}
+              onMouseLeave={e => { if (!item.active) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "rgba(255,255,255,0.6)"; } }}
               style={{
                 display: "flex", alignItems: "center", gap: 10, padding: "10px 12px",
                 borderRadius: 10, cursor: "pointer", marginBottom: 2,
                 background: item.active ? "rgba(255,255,255,0.12)" : "transparent",
                 color: item.active ? COLORS.white : "rgba(255,255,255,0.6)",
                 fontSize: 14, fontWeight: item.active ? 600 : 400,
+                transition: "background 0.15s, color 0.15s",
               }}
             >
               <span style={{ fontSize: 16 }}>{item.icon}</span>
@@ -367,11 +381,14 @@ const Dashboard = () => {
               <button
                 key={day}
                 onClick={() => setSelectedDay(i)}
+                onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
+                onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
                 style={{
                   width: 42, height: 42, borderRadius: 10, border: "none",
                   fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
                   background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
                   color: selectedDay === i ? COLORS.white : COLORS.lightText,
+                  transition: "background 0.15s, color 0.15s",
                 }}
               >
                 {day}
@@ -440,12 +457,14 @@ const Dashboard = () => {
                 {/* Block header */}
                 <div
                   onClick={() => setExpandedBlock(isExpanded ? null : blockId)}
+                  onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}08`; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = COLORS.white; }}
                   style={{
                     display: "flex", alignItems: "center", gap: 12, padding: "14px 18px",
                     background: COLORS.white, borderRadius: isExpanded ? "14px 14px 0 0" : 14,
                     border: `1px solid ${COLORS.border}`,
                     borderBottom: isExpanded ? `1px solid ${COLORS.border}` : `1px solid ${COLORS.border}`,
-                    cursor: "pointer",
+                    cursor: "pointer", transition: "background 0.15s",
                   }}
                 >
                   <span style={{ fontSize: 24 }}>{block.icon}</span>
@@ -511,27 +530,55 @@ const Dashboard = () => {
                                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                                   {editDraft.subtasks.map((st, sIdx) => (
                                     <div key={sIdx} style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                      <input
-                                        value={st.n}
-                                        onChange={e => setEditDraft(d => ({
-                                          ...d,
-                                          subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, n: e.target.value } : s)
-                                        }))}
-                                        placeholder="Step name"
-                                        style={{
-                                          flex: 1, fontSize: 12, fontFamily: "inherit",
-                                          border: `1px solid ${COLORS.border}`, borderRadius: 6,
-                                          padding: "4px 8px", outline: "none", color: COLORS.darkText,
-                                        }}
-                                      />
+                                      <div style={{ flex: 1, display: "flex", alignItems: "center", border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
+                                        <button
+                                          onClick={() => setEditDraft(d => {
+                                            const subs = [...d.subtasks];
+                                            [subs[sIdx - 1], subs[sIdx]] = [subs[sIdx], subs[sIdx - 1]];
+                                            return { ...d, subtasks: subs };
+                                          })}
+                                          disabled={sIdx === 0}
+                                          style={{ background: "none", border: "none", borderRight: `1px solid ${COLORS.border}`, cursor: sIdx === 0 ? "default" : "pointer", fontSize: 11, color: sIdx === 0 ? COLORS.border : COLORS.warmGray, padding: "4px 5px", lineHeight: 1 }}
+                                          title="Move up"
+                                        >▲</button>
+                                        <button
+                                          onClick={() => setEditDraft(d => {
+                                            const subs = [...d.subtasks];
+                                            [subs[sIdx], subs[sIdx + 1]] = [subs[sIdx + 1], subs[sIdx]];
+                                            return { ...d, subtasks: subs };
+                                          })}
+                                          disabled={sIdx === editDraft.subtasks.length - 1}
+                                          style={{ background: "none", border: "none", borderRight: `1px solid ${COLORS.border}`, cursor: sIdx === editDraft.subtasks.length - 1 ? "default" : "pointer", fontSize: 11, color: sIdx === editDraft.subtasks.length - 1 ? COLORS.border : COLORS.warmGray, padding: "4px 5px", lineHeight: 1 }}
+                                          title="Move down"
+                                        >▼</button>
+                                        <input
+                                          value={st.n}
+                                          onChange={e => setEditDraft(d => ({
+                                            ...d,
+                                            subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, n: e.target.value } : s)
+                                          }))}
+                                          placeholder="Step name"
+                                          style={{
+                                            flex: 1, fontSize: 12, fontFamily: "inherit",
+                                            border: "none", padding: "4px 8px", outline: "none", color: COLORS.darkText,
+                                          }}
+                                        />
+                                      </div>
                                       <input
                                         type="number"
                                         min="1"
                                         value={st.m}
                                         onChange={e => setEditDraft(d => ({
                                           ...d,
-                                          subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, m: parseInt(e.target.value) || 1 } : s)
+                                          subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, m: e.target.value === '' ? '' : parseInt(e.target.value) } : s)
                                         }))}
+                                        onBlur={e => {
+                                          const val = parseInt(e.target.value);
+                                          if (!val || val < 1) setEditDraft(d => ({
+                                            ...d,
+                                            subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, m: 1 } : s)
+                                          }));
+                                        }}
                                         style={{
                                           width: 52, fontSize: 12, fontFamily: "inherit",
                                           border: `1px solid ${COLORS.border}`, borderRadius: 6,
@@ -541,7 +588,9 @@ const Dashboard = () => {
                                       <span style={{ fontSize: 11, color: COLORS.lightText }}>min</span>
                                       <button
                                         onClick={() => setEditDraft(d => ({ ...d, subtasks: d.subtasks.filter((_, i) => i !== sIdx) }))}
-                                        style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: COLORS.red, padding: "2px 4px", lineHeight: 1 }}
+                                        onMouseEnter={e => { e.currentTarget.style.color = "#b91c1c"; e.currentTarget.style.background = "#fee2e2"; e.currentTarget.style.borderRadius = "4px"; }}
+                                        onMouseLeave={e => { e.currentTarget.style.color = COLORS.red; e.currentTarget.style.background = "none"; }}
+                                        style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: COLORS.red, padding: "2px 4px", lineHeight: 1, transition: "color 0.15s, background 0.15s" }}
                                         title="Remove step"
                                       >✕</button>
                                     </div>
@@ -550,29 +599,35 @@ const Dashboard = () => {
                                 {/* Add step */}
                                 <button
                                   onClick={() => setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] }))}
+                                  onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; }}
+                                  onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; }}
                                   style={{
                                     background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 8,
                                     padding: "6px", width: "100%", color: COLORS.teal, fontSize: 12,
-                                    fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+                                    fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s, border-color 0.15s",
                                   }}
                                 >+ Add step</button>
                                 {/* Save / Cancel */}
                                 <div style={{ display: "flex", gap: 8 }}>
                                   <button
                                     onClick={() => updateTask(blockId, tIdx, editDraft)}
+                                    onMouseEnter={e => { e.currentTarget.style.background = COLORS.tealDark || "#2d7a6a"; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = COLORS.teal; }}
                                     style={{
                                       background: COLORS.teal, color: COLORS.white, border: "none",
                                       borderRadius: 8, padding: "6px 16px", fontSize: 12, fontWeight: 600,
-                                      cursor: "pointer", fontFamily: "inherit",
+                                      cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s",
                                     }}
                                   >Save</button>
                                   <button
                                     onClick={() => { setEditingTask(null); setEditDraft(null); }}
+                                    onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.darkText; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = COLORS.white; e.currentTarget.style.color = COLORS.lightText; }}
                                     style={{
                                       background: COLORS.white, color: COLORS.lightText,
                                       border: `1px solid ${COLORS.border}`, borderRadius: 8,
                                       padding: "6px 16px", fontSize: 12, fontWeight: 600,
-                                      cursor: "pointer", fontFamily: "inherit",
+                                      cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s, color 0.15s",
                                     }}
                                   >Cancel</button>
                                 </div>
@@ -647,19 +702,23 @@ const Dashboard = () => {
                                 }
                               }}
                               title="Edit task"
+                              onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}18`; e.currentTarget.style.color = COLORS.teal; }}
+                              onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = COLORS.warmGray; }}
                               style={{
                                 background: "none", border: "none", borderRadius: 6,
                                 padding: "4px 6px", cursor: "pointer", fontSize: 16, color: COLORS.warmGray,
-                                lineHeight: 1
+                                lineHeight: 1, transition: "background 0.15s, color 0.15s",
                               }}
                             >{"\u270F\uFE0F"}</button>
                             <button
                               onClick={() => deleteTask(blockId, tIdx)}
                               title="Remove task"
+                              onMouseEnter={e => { e.currentTarget.style.background = "#fee2e2"; e.currentTarget.style.color = COLORS.red; }}
+                              onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = COLORS.warmGray; }}
                               style={{
                                 background: "none", border: "none", borderRadius: 6,
                                 padding: "4px 6px", cursor: "pointer", fontSize: 16, color: COLORS.warmGray,
-                                lineHeight: 1
+                                lineHeight: 1, transition: "background 0.15s, color 0.15s",
                               }}
                             >{"\u{1F5D1}\uFE0F"}</button>
                           </div>
@@ -717,10 +776,13 @@ const Dashboard = () => {
                     {/* Add task button */}
                     <button
                       onClick={() => addTaskToBlock(blockId)}
+                      onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; }}
                       style={{
                         background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 10,
                         padding: "10px", width: "100%", color: COLORS.teal, fontSize: 13,
-                        fontWeight: 500, cursor: "pointer", marginTop: 8, fontFamily: "inherit"
+                        fontWeight: 500, cursor: "pointer", marginTop: 8, fontFamily: "inherit",
+                        transition: "background 0.15s, border-color 0.15s",
                       }}
                     >
                       + Add a task to {block.label}
