@@ -14,6 +14,9 @@ const Dashboard = () => {
 
   const [taskLimitWarning, setTaskLimitWarning] = useState(null);
   const [limitAcknowledged, setLimitAcknowledged] = useState({});
+  const [subtaskLimitWarning, setSubtaskLimitWarning] = useState(false);
+  const [subtaskLimitAcknowledged, setSubtaskLimitAcknowledged] = useState(false);
+  const [quickEditSubtask, setQuickEditSubtask] = useState(null);
   const [samName, setSamName] = useState("Sam");
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
@@ -365,41 +368,19 @@ const deleteTask = (blockId, taskIndex) => {
       {/* Main Content */}
       <div style={{ flex: 1, overflow: "auto" }}>
         {/* Top bar */}
-        <div style={{ background: COLORS.white, padding: "16px 32px", borderBottom: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div>
-            <h1 style={{ fontSize: 22, color: COLORS.darkText, fontWeight: 700, margin: "0 0 2px" }}>
-              {stu.name}'s Routine
-            </h1>
-            <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
-              {DAYS_FULL[selectedDay]}, March 12, 2026
-            </p>
-          </div>
-
-          {/* Day selector */}
-          <div style={{ display: "flex", gap: 6 }}>
-            {DAYS_SHORT.map((day, i) => (
-              <button
-                key={day}
-                onClick={() => setSelectedDay(i)}
-                onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
-                onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
-                style={{
-                  width: 42, height: 42, borderRadius: 10, border: "none",
-                  fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
-                  background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
-                  color: selectedDay === i ? COLORS.white : COLORS.lightText,
-                  transition: "background 0.15s, color 0.15s",
-                }}
-              >
-                {day}
-              </button>
-            ))}
-          </div>
+        <div style={{ background: COLORS.white, padding: "16px 32px", borderBottom: `1px solid ${COLORS.border}` }}>
+          <h1 style={{ fontSize: 22, color: COLORS.darkText, fontWeight: 700, margin: "0 0 2px" }}>
+            {stu.name}'s Routine
+          </h1>
+          <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
+            {DAYS_FULL[selectedDay]}, March 12, 2026
+          </p>
         </div>
 
         {/* Progress banner */}
         <div style={{ padding: "20px 32px 0" }}>
-          <div style={{ background: COLORS.white, borderRadius: 16, padding: "20px 24px", border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", gap: 24 }}>
+          <div style={{ background: COLORS.white, borderRadius: 16, padding: "20px 24px", border: `1px solid ${COLORS.border}`, display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
             {/* Progress circle */}
             <div style={{ position: "relative", width: 72, height: 72, flexShrink: 0 }}>
               <svg width="72" height="72" viewBox="0 0 72 72">
@@ -442,6 +423,27 @@ const deleteTask = (blockId, taskIndex) => {
                 <div style={{ fontSize: 10, color: COLORS.lightText, fontWeight: 600 }}>Teem{"\n"}effort</div>
               </div>
             </div>
+          </div>
+          {/* Day selector */}
+          <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 12, display: "flex", gap: 6 }}>
+            {DAYS_SHORT.map((day, i) => (
+              <button
+                key={day}
+                onClick={() => { setSelectedDay(i); setQuickEditSubtask(null); }}
+                onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
+                onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
+                style={{
+                  width: 42, height: 42, borderRadius: 10, border: "none",
+                  fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
+                  color: selectedDay === i ? COLORS.white : COLORS.lightText,
+                  transition: "background 0.15s, color 0.15s",
+                }}
+              >
+                {day}
+              </button>
+            ))}
+          </div>
           </div>
         </div>
 
@@ -596,9 +598,30 @@ const deleteTask = (blockId, taskIndex) => {
                                     </div>
                                   ))}
                                 </div>
+                                {/* Subtask limit warning */}
+                                {subtaskLimitWarning && (
+                                  <div style={{ background: COLORS.goldLight, border: `1px solid ${COLORS.gold}`, borderRadius: 8, padding: "12px 14px", display: "flex", alignItems: "flex-start", gap: 8 }}>
+                                    <span style={{ fontSize: 16, flexShrink: 0 }}>⚠️</span>
+                                    <div style={{ flex: 1 }}>
+                                      <p style={{ fontSize: 12, fontWeight: 600, color: COLORS.darkText, margin: "0 0 3px" }}>We recommend keeping it to 7 steps so {stu.name} doesn't feel overwhelmed.</p>
+                                      <p style={{ fontSize: 12, color: COLORS.lightText, margin: "0 0 8px" }}>Want to add more anyway?</p>
+                                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                                        <button onClick={() => { setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] })); setSubtaskLimitWarning(false); }} style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Yes, add a step</button>
+                                        <button onClick={() => { setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] })); setSubtaskLimitAcknowledged(true); setSubtaskLimitWarning(false); }} style={{ background: COLORS.white, color: COLORS.teal, border: `1px solid ${COLORS.teal}`, borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Got it, don't remind me</button>
+                                        <button onClick={() => setSubtaskLimitWarning(false)} style={{ background: COLORS.white, color: COLORS.darkText, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>No, keep at 7</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
                                 {/* Add step */}
                                 <button
-                                  onClick={() => setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] }))}
+                                  onClick={() => {
+                                    if (editDraft.subtasks.length >= 6 && !subtaskLimitAcknowledged) {
+                                      setSubtaskLimitWarning(true);
+                                      return;
+                                    }
+                                    setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] }));
+                                  }}
                                   onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; }}
                                   onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; }}
                                   style={{
@@ -607,30 +630,11 @@ const deleteTask = (blockId, taskIndex) => {
                                     fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s, border-color 0.15s",
                                   }}
                                 >+ Add step</button>
-                                {/* Save / Cancel */}
-                                <div style={{ display: "flex", gap: 8 }}>
-                                  <button
-                                    onClick={() => updateTask(blockId, tIdx, editDraft)}
-                                    onMouseEnter={e => { e.currentTarget.style.background = COLORS.tealDark || "#2d7a6a"; }}
-                                    onMouseLeave={e => { e.currentTarget.style.background = COLORS.teal; }}
-                                    style={{
-                                      background: COLORS.teal, color: COLORS.white, border: "none",
-                                      borderRadius: 8, padding: "6px 16px", fontSize: 12, fontWeight: 600,
-                                      cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s",
-                                    }}
-                                  >Save</button>
-                                  <button
-                                    onClick={() => { setEditingTask(null); setEditDraft(null); }}
-                                    onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.darkText; }}
-                                    onMouseLeave={e => { e.currentTarget.style.background = COLORS.white; e.currentTarget.style.color = COLORS.lightText; }}
-                                    style={{
-                                      background: COLORS.white, color: COLORS.lightText,
-                                      border: `1px solid ${COLORS.border}`, borderRadius: 8,
-                                      padding: "6px 16px", fontSize: 12, fontWeight: 600,
-                                      cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s, color 0.15s",
-                                    }}
-                                  >Cancel</button>
-                                </div>
+                                {/* Remove task */}
+                                <button
+                                  onClick={() => { deleteTask(blockId, tIdx); setEditingTask(null); setEditDraft(null); }}
+                                  style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: COLORS.red, textDecoration: "underline", cursor: "pointer", textAlign: "right", marginTop: 4, fontFamily: "inherit" }}
+                                >Remove task</button>
                               </div>
                             ) : (
                               /* ── View mode ── */
@@ -667,60 +671,141 @@ const deleteTask = (blockId, taskIndex) => {
                                 <div style={{ fontSize: 11, color: COLORS.lightText, marginTop: 4 }}>
                                   {"\u23F1\uFE0F"} {getTaskMinutes(task)} min total
                                 </div>
-                                <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 4 }}>
-                                  {task.subtasks.map((st, sIdx) => {
-                                    const effectiveD = getEffectiveDifficulty(task, st);
-                                    return (
-                                      <span key={sIdx} style={{
-                                        fontSize: 11, padding: "2px 8px", borderRadius: 6,
-                                        background: sIdx < task.completed ? COLORS.greenPale : "#f5f5f5",
-                                        color: sIdx < task.completed ? COLORS.green : COLORS.warmGray,
-                                        fontWeight: sIdx < task.completed ? 600 : 400,
-                                        display: "inline-flex", alignItems: "center", gap: 4,
-                                        borderLeft: `3px solid ${effectiveD === "teem" ? COLORS.gold : COLORS.green}`,
-                                      }}>
-                                        {sIdx < task.completed ? "\u2713 " : ""}{st.n}
-                                        <span style={{ fontSize: 9, padding: "0 4px", borderRadius: 4, fontWeight: 600, background: sIdx < task.completed ? COLORS.green : COLORS.tealPale, color: sIdx < task.completed ? COLORS.white : COLORS.teal }}>{st.m}m</span>
-                                      </span>
-                                    );
-                                  })}
+                                <div style={{ marginTop: 6 }}>
+                                  <div style={{ fontSize: 10, color: COLORS.teal, textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.5px", marginBottom: 4 }}>Steps:</div>
+                                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                                    {task.subtasks.map((st, sIdx) => {
+                                      const isQuickEditing = quickEditSubtask && quickEditSubtask.blockId === blockId && quickEditSubtask.tIdx === tIdx && quickEditSubtask.sIdx === sIdx;
+                                      if (isQuickEditing) {
+                                        return (
+                                          <div key={sIdx} style={{ background: COLORS.white, border: `1.5px solid ${COLORS.teal}`, borderRadius: 7, padding: "6px 8px" }}>
+                                            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                                              <input
+                                                value={quickEditSubtask.name}
+                                                onChange={e => setQuickEditSubtask(q => ({ ...q, name: e.target.value }))}
+                                                style={{ flex: 1, border: `1px solid ${COLORS.border}`, borderRadius: 5, padding: "3px 7px", fontSize: 11, fontFamily: "inherit", outline: "none", color: COLORS.darkText }}
+                                                autoFocus
+                                              />
+                                              <input
+                                                type="number"
+                                                min="1"
+                                                max="99"
+                                                value={quickEditSubtask.minutes}
+                                                onChange={e => setQuickEditSubtask(q => ({ ...q, minutes: e.target.value === '' ? '' : parseInt(e.target.value) }))}
+                                                onBlur={e => {
+                                                  const v = Math.min(99, Math.max(1, parseInt(e.target.value) || 1));
+                                                  setQuickEditSubtask(q => ({ ...q, minutes: v }));
+                                                }}
+                                                style={{ width: 38, border: `1px solid ${COLORS.border}`, borderRadius: 5, padding: "3px 5px", fontSize: 11, textAlign: "center", fontFamily: "inherit", outline: "none" }}
+                                              />
+                                              <span style={{ fontSize: 10, color: COLORS.lightText }}>min</span>
+                                              <button
+                                                onClick={() => {
+                                                  if (!quickEditSubtask.name.trim()) return;
+                                                  setWeekRoutines(prev => ({
+                                                    ...prev,
+                                                    [dayKey]: {
+                                                      ...prev[dayKey],
+                                                      [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
+                                                        ti !== quickEditSubtask.tIdx ? t : {
+                                                          ...t,
+                                                          subtasks: t.subtasks.map((s, si) =>
+                                                            si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
+                                                          ),
+                                                        }
+                                                      ),
+                                                    },
+                                                  }));
+                                                  setQuickEditSubtask(null);
+                                                }}
+                                                style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 5, padding: "3px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+                                              >✓</button>
+                                              <button
+                                                onClick={() => setQuickEditSubtask(null)}
+                                                style={{ background: COLORS.offWhite, color: COLORS.warmGray, border: `1px solid ${COLORS.border}`, borderRadius: 5, padding: "3px 8px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}
+                                              >✕</button>
+                                            </div>
+                                          </div>
+                                        );
+                                      }
+                                      return (
+                                        <div
+                                          key={sIdx}
+                                          onClick={() => {
+                                            if (quickEditSubtask && quickEditSubtask.name.trim()) {
+                                              setWeekRoutines(prev => ({
+                                                ...prev,
+                                                [dayKey]: {
+                                                  ...prev[dayKey],
+                                                  [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
+                                                    ti !== quickEditSubtask.tIdx ? t : {
+                                                      ...t,
+                                                      subtasks: t.subtasks.map((s, si) =>
+                                                        si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
+                                                      ),
+                                                    }
+                                                  ),
+                                                },
+                                              }));
+                                            }
+                                            setQuickEditSubtask({ blockId, tIdx, sIdx, name: st.n, minutes: st.m });
+                                          }}
+                                          onMouseEnter={e => {
+                                            e.currentTarget.style.borderColor = COLORS.teal;
+                                            e.currentTarget.querySelector('.subtask-pencil-hint').style.opacity = '1';
+                                          }}
+                                          onMouseLeave={e => {
+                                            e.currentTarget.style.borderColor = '#c8ddd6';
+                                            e.currentTarget.querySelector('.subtask-pencil-hint').style.opacity = '0';
+                                          }}
+                                          style={{ display: "flex", alignItems: "center", gap: 6, background: "#f0f7f4", border: "1px solid #c8ddd6", borderRadius: 7, padding: "5px 8px", cursor: "pointer", transition: "border-color 0.15s" }}
+                                        >
+                                          <div style={{ width: 14, height: 14, border: `1.5px solid ${COLORS.teal}`, borderRadius: 3, flexShrink: 0 }} />
+                                          <span style={{ flex: 1, fontSize: 11, fontWeight: 500, color: COLORS.darkText }}>{st.n}</span>
+                                          <span style={{ background: COLORS.teal, color: "#fff", borderRadius: 4, padding: "1px 6px", fontSize: 10, fontWeight: 600 }}>{st.m}m</span>
+                                          <span className="subtask-pencil-hint" style={{ fontSize: 10, color: COLORS.warmGray, opacity: 0 }}>✎</span>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
                                 </div>
                               </>
                             )}
                           </div>
 
-                          {/* Edit & Delete icons */}
+                          {/* Edit icons — pencil in view mode, ✓/✕ in edit mode */}
                           <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
-                            <button
-                              onClick={() => {
-                                if (isEditing) {
-                                  setEditingTask(null);
-                                  setEditDraft(null);
-                                } else {
+                            {isEditing ? (
+                              <>
+                                <button
+                                  onClick={() => updateTask(blockId, tIdx, editDraft)}
+                                  title="Save"
+                                  onMouseEnter={e => { e.currentTarget.style.opacity = "0.85"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
+                                  style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s" }}
+                                >✓</button>
+                                <button
+                                  onClick={() => { setEditingTask(null); setEditDraft(null); }}
+                                  title="Cancel"
+                                  onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; }}
+                                  onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+                                  style={{ background: "none", color: COLORS.warmGray, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, lineHeight: 1, transition: "background 0.15s" }}
+                                >✕</button>
+                              </>
+                            ) : (
+                              <button
+                                onClick={() => {
                                   setEditingTask(`${blockId}-${tIdx}`);
                                   setEditDraft({ name: task.name, subtasks: task.subtasks.map(s => ({ ...s })) });
-                                }
-                              }}
-                              title="Edit task"
-                              onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}18`; e.currentTarget.style.color = COLORS.teal; }}
-                              onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = COLORS.warmGray; }}
-                              style={{
-                                background: "none", border: "none", borderRadius: 6,
-                                padding: "4px 6px", cursor: "pointer", fontSize: 16, color: COLORS.warmGray,
-                                lineHeight: 1, transition: "background 0.15s, color 0.15s",
-                              }}
-                            >{"\u270F\uFE0F"}</button>
-                            <button
-                              onClick={() => deleteTask(blockId, tIdx)}
-                              title="Remove task"
-                              onMouseEnter={e => { e.currentTarget.style.background = "#fee2e2"; e.currentTarget.style.color = COLORS.red; }}
-                              onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = COLORS.warmGray; }}
-                              style={{
-                                background: "none", border: "none", borderRadius: 6,
-                                padding: "4px 6px", cursor: "pointer", fontSize: 16, color: COLORS.warmGray,
-                                lineHeight: 1, transition: "background 0.15s, color 0.15s",
-                              }}
-                            >{"\u{1F5D1}\uFE0F"}</button>
+                                  setSubtaskLimitWarning(false);
+                                  setQuickEditSubtask(null);
+                                }}
+                                title="Edit task"
+                                onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}18`; e.currentTarget.style.color = COLORS.teal; }}
+                                onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = COLORS.warmGray; }}
+                                style={{ background: "none", border: "none", borderRadius: 6, padding: "4px 6px", cursor: "pointer", fontSize: 16, color: COLORS.warmGray, lineHeight: 1, transition: "background 0.15s, color 0.15s" }}
+                              >{"\u270F\uFE0F"}</button>
+                            )}
                           </div>
                         </div>
                       );

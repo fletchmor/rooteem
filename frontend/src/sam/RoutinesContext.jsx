@@ -88,7 +88,7 @@ export const RoutinesProvider = ({ children }) => {
   };
 
   return (
-    <RoutinesContext.Provider value={{ weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus: STUS }}>
+    <RoutinesContext.Provider value={{ weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus: STUS, allRoutines }}>
       {children}
     </RoutinesContext.Provider>
   );

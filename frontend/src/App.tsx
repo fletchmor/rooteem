@@ -18,6 +18,7 @@ import Dashboard from './sam/dashboard'
 import TaskEditor from './sam/task_editor'
 import WeeklyView from './sam/weekly_view'
 import RewardsConfig from './sam/rewards_config'
+import StuSelector from './sam/StuSelector'
 import { RoutinesProvider } from './sam/RoutinesContext'
 import { Outlet } from 'react-router-dom'
 
@@ -63,6 +64,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/features" element={<Features />} />
       <Route element={<SamLayout />}>
+        <Route path="/sam" element={<StuSelector />} />
         <Route path="/sam/welcome" element={<WelcomeScreen />} />
         <Route path="/sam/wizard" element={<GuidedWizard />} />
         <Route path="/sam/dashboard" element={<Dashboard />} />
