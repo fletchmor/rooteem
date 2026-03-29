@@ -1,5 +1,5 @@
 .teamwork {
-  background: var(--sage-muted);
+  background: var(--cream-light);
   padding: var(--section-padding);
 }
 
@@ -24,7 +24,7 @@
 }
 
 .teamwork__card {
-  background: var(--cream-light);
+  background: var(--cream-mid);
   border-radius: 10px;
   padding: 2rem;
 }
