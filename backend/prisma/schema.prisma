@@ -14,4 +14,44 @@ model User {
   name      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  stus      Stu[]
+}
+
+model Stu {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  age         Int
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  tasks       Task[]
+  completions TaskCompletion[]
+}
+
+model Task {
+  id          String           @id @default(cuid())
+  stuId       String
+  stu         Stu              @relation(fields: [stuId], references: [id], onDelete: Cascade)
+  day         String
+  block       String
+  name        String
+  allTeem     Boolean          @default(false)
+  order       Int              @default(0)
+  subtasks    Json
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  completions TaskCompletion[]
+}
+
+model TaskCompletion {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  stuId       String
+  stu         Stu      @relation(fields: [stuId], references: [id], onDelete: Cascade)
+  date        String
+  completedAt DateTime @default(now())
+
+  @@unique([taskId, date])
 }
