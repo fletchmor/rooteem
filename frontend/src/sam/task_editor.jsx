@@ -27,7 +27,7 @@ const TaskEditor = () => {
   const navigate = useNavigate();
   const [selectedDay, setSelectedDay] = useState(getTodayIndex);
   const [activeBlock, setActiveBlock] = useState("morning");
-  const { weekRoutines, setWeekRoutines } = useRoutines();
+  const { weekRoutines, setWeekRoutines, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask } = useRoutines();
   const [editingTaskIdx, setEditingTaskIdx] = useState(null);
   const [editingSubtaskKey, setEditingSubtaskKey] = useState(null);
   const [taskLimitWarning, setTaskLimitWarning] = useState(false);
@@ -96,48 +96,56 @@ const TaskEditor = () => {
   };
 
   // --- Task operations ---
+  const doAddTask = async () => {
+    const newIdx = blockTasks.length;
+    await createTask(dayKey, activeBlock, { name: "New task", allTeem: false, subtasks: [{n:"Step 1",m:5,d:"solo"}] });
+    setEditingTaskIdx(newIdx);
+  };
+
   const addTask = () => {
     const ackKey = `${dayKey}-${activeBlock}`;
     if (blockTasks.length >= 6 && !limitAcknowledged[ackKey]) {
       setTaskLimitWarning(true);
       return;
     }
-    updateBlock([...blockTasks, { name: "New task", allTeem: false, subtasks: [{n:"Step 1",m:5,d:"solo"}] }]);
-    setEditingTaskIdx(blockTasks.length);
+    doAddTask();
   };
 
   const forceAdd = () => {
     setTaskLimitWarning(false);
-    updateBlock([...blockTasks, { name: "New task", allTeem: false, subtasks: [{n:"Step 1",m:5,d:"solo"}] }]);
-    setEditingTaskIdx(blockTasks.length);
+    doAddTask();
   };
 
   const forceAddPermanent = () => {
     const ackKey = `${dayKey}-${activeBlock}`;
     setLimitAcknowledged(prev => ({...prev, [ackKey]: true}));
     setTaskLimitWarning(false);
-    updateBlock([...blockTasks, { name: "New task", allTeem: false, subtasks: [{n:"Step 1",m:5,d:"solo"}] }]);
-    setEditingTaskIdx(blockTasks.length);
+    doAddTask();
   };
 
   const deleteTask = (idx) => {
-    updateBlock(blockTasks.filter((_, i) => i !== idx));
+    const task = blockTasks[idx];
+    apiDeleteTask(task.id, dayKey, activeBlock);
     if (editingTaskIdx === idx) setEditingTaskIdx(null);
   };
 
   const moveTask = (idx, direction) => {
     const newIdx = idx + direction;
     if (newIdx < 0 || newIdx >= blockTasks.length) return;
-    const updated = [...blockTasks];
-    [updated[idx], updated[newIdx]] = [updated[newIdx], updated[idx]];
-    updateBlock(updated);
+    const taskA = blockTasks[idx];
+    const taskB = blockTasks[newIdx];
+    apiUpdateTask(taskA.id, { order: newIdx });
+    apiUpdateTask(taskB.id, { order: idx });
     if (editingTaskIdx === idx) setEditingTaskIdx(newIdx);
   };
 
   const updateTaskName = (idx, newName) => {
+    const task = blockTasks[idx];
+    // Optimistically update local state so the input stays responsive
     const updated = [...blockTasks];
     updated[idx] = { ...updated[idx], name: newName };
     updateBlock(updated);
+    apiUpdateTask(task.id, { name: newName });
   };
 
   const toggleAllTeem = (idx) => {
@@ -149,6 +157,7 @@ const TaskEditor = () => {
     }
     updated[idx] = task;
     updateBlock(updated);
+    apiUpdateTask(task.id, { allTeem: task.allTeem, subtasks: task.subtasks });
   };
 
   const toggleSubtaskDifficulty = (taskIdx, subIdx) => {
@@ -160,6 +169,7 @@ const TaskEditor = () => {
     t.subtasks[subIdx] = { ...t.subtasks[subIdx], d: t.subtasks[subIdx].d === "solo" ? "teem" : "solo" };
     updated[taskIdx] = t;
     updateBlock(updated);
+    apiUpdateTask(t.id, { subtasks: t.subtasks });
   };
 
   // --- Subtask operations ---
@@ -171,6 +181,7 @@ const TaskEditor = () => {
     updated[taskIdx] = task;
     updateBlock(updated);
     setEditingSubtaskKey(`${taskIdx}-${task.subtasks.length - 1}`);
+    apiUpdateTask(task.id, { subtasks: task.subtasks });
   };
 
   const addSubtask = (taskIdx) => {
@@ -191,6 +202,7 @@ const TaskEditor = () => {
     task.subtasks = task.subtasks.filter((_, i) => i !== subIdx);
     updated[taskIdx] = task;
     updateBlock(updated);
+    apiUpdateTask(task.id, { subtasks: task.subtasks });
   };
 
   const updateSubtask = (taskIdx, subIdx, field, value) => {
@@ -200,6 +212,7 @@ const TaskEditor = () => {
     task.subtasks[subIdx] = { ...task.subtasks[subIdx], [field]: value };
     updated[taskIdx] = task;
     updateBlock(updated);
+    apiUpdateTask(task.id, { subtasks: task.subtasks });
   };
 
   const moveSubtask = (taskIdx, subIdx, direction) => {
@@ -212,6 +225,7 @@ const TaskEditor = () => {
     [t.subtasks[subIdx], t.subtasks[newIdx]] = [t.subtasks[newIdx], t.subtasks[subIdx]];
     updated[taskIdx] = t;
     updateBlock(updated);
+    apiUpdateTask(t.id, { subtasks: t.subtasks });
   };
 
   // --- Smart subtask copy suggestions ---
@@ -253,11 +267,7 @@ const TaskEditor = () => {
     const task = blockTasks[subtaskCopyPrompt.taskIdx];
     const subsToAdd = Object.keys(selectedCopySubs).filter(k => selectedCopySubs[k]).map(k => ({ ...task.subtasks[parseInt(k)] }));
     if (subsToAdd.length === 0) return;
-    const targetTasks = dayRoutine[copySubTarget] || [];
-    setWeekRoutines(prev => ({
-      ...prev,
-      [dayKey]: { ...prev[dayKey], [copySubTarget]: [...targetTasks, { name: task.name, allTeem: task.allTeem, subtasks: subsToAdd }] }
-    }));
+    createTask(dayKey, copySubTarget, { name: task.name, allTeem: task.allTeem, subtasks: subsToAdd });
     showNotif(`Added ${subsToAdd.map(s => s.n).join(", ")} to ${BLOCK_META[copySubTarget].label}!`);
     setSubtaskCopyPrompt(null);
   };
@@ -271,10 +281,15 @@ const TaskEditor = () => {
   const copyToSelectedDays = () => {
     const targets = Object.keys(copyTargetDays).filter(d => copyTargetDays[d]);
     if (targets.length === 0) return;
-    setWeekRoutines(prev => {
-      const updated = { ...prev };
-      targets.forEach(d => { updated[d] = JSON.parse(JSON.stringify(prev[dayKey])); });
-      return updated;
+    // Create API tasks for each copied task in each target day
+    targets.forEach(targetDay => {
+      Object.entries(weekRoutines[dayKey]).forEach(([block, tasks]) => {
+        tasks.forEach((task, order) => {
+          // Strip the id so the API creates a new task record
+          const { id: _id, ...taskData } = task;
+          createTask(targetDay, block, { ...taskData, order });
+        });
+      });
     });
     // Also mark the copied-to days as done
     const newCompleted = { ...completedDays, [dayKey]: true };

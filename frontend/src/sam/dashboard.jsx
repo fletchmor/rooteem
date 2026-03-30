@@ -21,7 +21,7 @@ const Dashboard = () => {
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
   const [showSettings, setShowSettings] = useState(false);
-  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus } = useRoutines();
+  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
   const routines = useMemo(() => {
@@ -47,13 +47,7 @@ const Dashboard = () => {
       allTeem: false,
       subtasks: [{n:"Step 1",m:5,d:"solo"},{n:"Step 2",m:5,d:"solo"}],
     };
-    setWeekRoutines(prev => ({
-      ...prev,
-      [dayKey]: {
-        ...prev[dayKey],
-        [blockId]: [...(prev[dayKey]?.[blockId] || []), newTask],
-      },
-    }));
+    createTask(dayKey, blockId, newTask);
   };
 
   const addTaskToBlock = (blockId) => {
@@ -76,28 +70,25 @@ const Dashboard = () => {
     setTaskLimitWarning(null);
   };
 
-  const updateTask = (blockId, tIdx, draft) => {
-    setWeekRoutines(prev => ({
-      ...prev,
-      [dayKey]: {
-        ...prev[dayKey],
-        [blockId]: prev[dayKey][blockId].map((t, i) =>
-          i !== tIdx ? t : { name: draft.name, allTeem: t.allTeem, subtasks: draft.subtasks }
-        ),
-      },
-    }));
+  // Saves the current quickEditSubtask state to the API
+  const commitQuickEditSubtask = (qes) => {
+    if (!qes || !qes.name.trim()) return;
+    const taskObj = routines[qes.blockId]?.tasks[qes.tIdx];
+    if (!taskObj?.id) return;
+    const updatedSubtasks = taskObj.subtasks.map((s, si) =>
+      si !== qes.sIdx ? s : { ...s, n: qes.name.trim(), m: typeof qes.minutes === "number" ? qes.minutes : 1 }
+    );
+    apiUpdateTask(taskObj.id, { subtasks: updatedSubtasks });
+  };
+
+  const updateTask = (blockId, tIdx, draft, taskId) => {
+    apiUpdateTask(taskId, { name: draft.name, subtasks: draft.subtasks });
     setEditingTask(null);
     setEditDraft(null);
   };
 
-const deleteTask = (blockId, taskIndex) => {
-    setWeekRoutines(prev => ({
-      ...prev,
-      [dayKey]: {
-        ...prev[dayKey],
-        [blockId]: prev[dayKey][blockId].filter((_, i) => i !== taskIndex),
-      },
-    }));
+  const deleteTask = (blockId, taskIndex, taskId) => {
+    apiDeleteTask(taskId, dayKey, blockId);
   };
 
   const stu = stus[activeStu];
@@ -173,26 +164,16 @@ const deleteTask = (blockId, taskIndex) => {
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: COLORS.offWhite, fontFamily: "Figtree, system-ui, sans-serif", display: "flex" }}>
+    <div style={{ height: "100vh", overflow: "hidden", background: COLORS.offWhite, fontFamily: "Figtree, system-ui, sans-serif", display: "flex" }}>
       {/* Sidebar */}
-      <div style={{ width: 240, background: COLORS.teal, padding: "20px 0", display: "flex", flexDirection: "column", flexShrink: 0 }}>
+      <div style={{ width: 240, background: COLORS.teal, padding: "20px 0", display: "flex", flexDirection: "column", flexShrink: 0, overflowY: "auto" }}>
         {/* Logo */}
-        <div style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)" }}>
+        <div
+          onClick={() => navigate("/sam")}
+          style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)", cursor: "pointer" }}
+        >
           <img src="/logo.png" alt="Rooteem" style={{ width: 36, height: 36, objectFit: "contain", mixBlendMode: "multiply" }} />
           <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>Rooteem</span>
-          <button
-            onClick={() => navigate("/")}
-            title="Home"
-            style={{
-              marginLeft: "auto", background: "rgba(255,255,255,0.1)", border: "none",
-              borderRadius: 8, padding: "4px 10px", color: "rgba(255,255,255,0.6)",
-              fontSize: 12, cursor: "pointer", fontFamily: "inherit",
-            }}
-            onMouseEnter={e => e.currentTarget.style.color = COLORS.white}
-            onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.6)"}
-          >
-            ← Return to Home
-          </button>
         </div>
 
         {/* Stu Switcher */}
@@ -256,7 +237,7 @@ const deleteTask = (blockId, taskIndex) => {
             </div>
           ))}
 
-          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginTop: 20, marginBottom: 8 }}>Premium</div>
+          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginTop: 20, marginBottom: 8 }}>Coming Soon</div>
           {[
             { icon: "\u{1F4CA}", label: "Analytics Dashboard" },
             { icon: "\u{1F517}", label: "Calendar Sync" },
@@ -632,7 +613,7 @@ const deleteTask = (blockId, taskIndex) => {
                                 >+ Add step</button>
                                 {/* Remove task */}
                                 <button
-                                  onClick={() => { deleteTask(blockId, tIdx); setEditingTask(null); setEditDraft(null); }}
+                                  onClick={() => { deleteTask(blockId, tIdx, task.id); setEditingTask(null); setEditDraft(null); }}
                                   style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: COLORS.red, textDecoration: "underline", cursor: "pointer", textAlign: "right", marginTop: 4, fontFamily: "inherit" }}
                                 >Remove task</button>
                               </div>
@@ -702,20 +683,7 @@ const deleteTask = (blockId, taskIndex) => {
                                               <button
                                                 onClick={() => {
                                                   if (!quickEditSubtask.name.trim()) return;
-                                                  setWeekRoutines(prev => ({
-                                                    ...prev,
-                                                    [dayKey]: {
-                                                      ...prev[dayKey],
-                                                      [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
-                                                        ti !== quickEditSubtask.tIdx ? t : {
-                                                          ...t,
-                                                          subtasks: t.subtasks.map((s, si) =>
-                                                            si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
-                                                          ),
-                                                        }
-                                                      ),
-                                                    },
-                                                  }));
+                                                  commitQuickEditSubtask(quickEditSubtask);
                                                   setQuickEditSubtask(null);
                                                 }}
                                                 style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 5, padding: "3px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
@@ -733,20 +701,7 @@ const deleteTask = (blockId, taskIndex) => {
                                           key={sIdx}
                                           onClick={() => {
                                             if (quickEditSubtask && quickEditSubtask.name.trim()) {
-                                              setWeekRoutines(prev => ({
-                                                ...prev,
-                                                [dayKey]: {
-                                                  ...prev[dayKey],
-                                                  [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
-                                                    ti !== quickEditSubtask.tIdx ? t : {
-                                                      ...t,
-                                                      subtasks: t.subtasks.map((s, si) =>
-                                                        si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
-                                                      ),
-                                                    }
-                                                  ),
-                                                },
-                                              }));
+                                              commitQuickEditSubtask(quickEditSubtask);
                                             }
                                             setQuickEditSubtask({ blockId, tIdx, sIdx, name: st.n, minutes: st.m });
                                           }}
@@ -778,7 +733,7 @@ const deleteTask = (blockId, taskIndex) => {
                             {isEditing ? (
                               <>
                                 <button
-                                  onClick={() => updateTask(blockId, tIdx, editDraft)}
+                                  onClick={() => updateTask(blockId, tIdx, editDraft, task.id)}
                                   title="Save"
                                   onMouseEnter={e => { e.currentTarget.style.opacity = "0.85"; }}
                                   onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
