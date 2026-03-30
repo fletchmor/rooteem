@@ -1,94 +1,121 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import { DAYS, getTodayIndex } from "./utils";
-export { getTodayIndex };
-
-export const STUS = [
-  { name: "Maya", age: 8 },
-  { name: "Leo", age: 12 },
-];
-
-const makeDefaultRoutine = () => ({
-  morning: [
-    { name: "Wake up", allTeem: false, subtasks: [{n:"Get out of bed",m:2,d:"solo"},{n:"Stretch",m:2,d:"solo"},{n:"Use the bathroom",m:3,d:"solo"},{n:"Wash face",m:2,d:"solo"}] },
-    { name: "Get ready", allTeem: false, subtasks: [{n:"Brush teeth",m:3,d:"solo"},{n:"Comb hair",m:2,d:"solo"},{n:"Get dressed",m:5,d:"teem"},{n:"Put on shoes",m:2,d:"solo"}] },
-    { name: "Breakfast", allTeem: false, subtasks: [{n:"Sit at table",m:1,d:"solo"},{n:"Eat breakfast",m:15,d:"solo"},{n:"Clear plate",m:2,d:"solo"}] },
-    { name: "Head out", allTeem: true, subtasks: [{n:"Check backpack",m:3,d:"teem"},{n:"Grab lunch",m:2,d:"teem"},{n:"Jacket",m:1,d:"teem"},{n:"Say goodbye",m:1,d:"teem"}] },
-    { name: "Tidy room", allTeem: false, subtasks: [{n:"Make bed",m:3,d:"solo"},{n:"Pick up toys",m:5,d:"solo"},{n:"Put books away",m:3,d:"solo"}] },
-  ],
-  midday: [
-    { name: "After school", allTeem: false, subtasks: [{n:"Unpack backpack",m:3,d:"solo"},{n:"Put away lunch box",m:2,d:"solo"},{n:"Change clothes",m:5,d:"solo"},{n:"Have a snack",m:10,d:"solo"}] },
-    { name: "Homework time", allTeem: false, subtasks: [{n:"Gather supplies",m:3,d:"teem"},{n:"Review assignments",m:5,d:"teem"},{n:"Work 20 min",m:20,d:"solo"},{n:"Take a break",m:5,d:"solo"}] },
-  ],
-  evening: [
-    { name: "Dinner", allTeem: false, subtasks: [{n:"Wash hands",m:2,d:"solo"},{n:"Set table",m:3,d:"solo"},{n:"Eat together",m:20,d:"solo"},{n:"Clear plate",m:2,d:"solo"}] },
-    { name: "Wind down", allTeem: false, subtasks: [{n:"Pick up belongings",m:5,d:"solo"},{n:"Choose tomorrow's clothes",m:3,d:"solo"},{n:"Pack backpack",m:5,d:"solo"}] },
-  ],
-  night: [
-    { name: "Bedtime routine", allTeem: false, subtasks: [{n:"Bath or shower",m:15,d:"teem"},{n:"Brush teeth",m:3,d:"solo"},{n:"Pajamas",m:3,d:"solo"},{n:"Pick a story",m:2,d:"solo"}] },
-    { name: "Settle in", allTeem: false, subtasks: [{n:"Get into bed",m:2,d:"solo"},{n:"Lights dimmed",m:1,d:"solo"},{n:"Deep breaths",m:3,d:"solo"},{n:"Goodnight!",m:1,d:"solo"}] },
-  ],
-});
-
-const initWeek = () => {
-  const week = {};
-  DAYS.forEach(d => { week[d] = makeDefaultRoutine(); });
-  week["Sat"] = {
-    morning: [
-      { name: "Sleep in", allTeem: false, subtasks: [{n:"Rest",m:30,d:"solo"},{n:"Stretch",m:5,d:"solo"}] },
-      { name: "Weekend breakfast", allTeem: true, subtasks: [{n:"Help cook",m:10,d:"teem"},{n:"Eat together",m:20,d:"teem"},{n:"Clean up",m:5,d:"teem"}] },
-    ],
-    midday: [
-      { name: "Free play", allTeem: false, subtasks: [{n:"Choose activity",m:5,d:"solo"},{n:"Play",m:45,d:"solo"},{n:"Tidy up",m:5,d:"solo"}] },
-      { name: "Math tutoring", allTeem: false, subtasks: [{n:"Review last week",m:5,d:"solo"},{n:"Practice problems",m:25,d:"teem"},{n:"Ask questions",m:10,d:"teem"}] },
-    ],
-    evening: [
-      { name: "Family time", allTeem: false, subtasks: [{n:"Board game or movie",m:45,d:"solo"},{n:"Snack",m:10,d:"solo"}] },
-    ],
-    night: [
-      { name: "Bedtime routine", allTeem: false, subtasks: [{n:"Bath or shower",m:15,d:"teem"},{n:"Brush teeth",m:3,d:"solo"},{n:"Pajamas",m:3,d:"solo"},{n:"Pick a story",m:2,d:"solo"}] },
-    ],
-  };
-  week["Sun"] = week["Sat"];
-  return week;
-};
-
-const initAllStus = () => {
-  const data = {};
-  STUS.forEach(stu => { data[stu.name] = initWeek(); });
-  return data;
-};
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { DAYS } from "./utils";
+import { api } from "./api";
+export { getTodayIndex } from "./utils";
 
 const RoutinesContext = createContext(null);
 
 export const RoutinesProvider = ({ children }) => {
-  const [allRoutines, setAllRoutines] = useState(() => {
-    try {
-      const saved = localStorage.getItem("rooteem_week_routines_v2");
-      return saved ? JSON.parse(saved) : initAllStus();
-    } catch { return initAllStus(); }
-  });
-
-  const [activeStu, setActiveStu] = useState(0);
+  const [stus, setStus] = useState([]);
+  const [activeStuIdx, setActiveStuIdx] = useState(0);
+  const [allRoutines, setAllRoutines] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    localStorage.setItem("rooteem_week_routines_v2", JSON.stringify(allRoutines));
-  }, [allRoutines]);
+    api.getStus()
+      .then(({ stus }) => {
+        setStus(stus);
+        return Promise.all(
+          stus.map(stu =>
+            api.getTasks(stu.id).then(({ tasks }) => ({ stuId: stu.id, tasks }))
+          )
+        );
+      })
+      .then(results => {
+        const routines = {};
+        results.forEach(({ stuId, tasks }) => {
+          routines[stuId] = buildRoutineMap(tasks);
+        });
+        setAllRoutines(routines);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
 
-  const stuName = STUS[activeStu].name;
+  const buildRoutineMap = (tasks) => {
+    const map = {};
+    DAYS.forEach(day => {
+      map[day] = { morning: [], midday: [], evening: [], night: [] };
+    });
+    tasks.forEach(task => {
+      if (map[task.day] && map[task.day][task.block]) {
+        map[task.day][task.block].push(task);
+      }
+    });
+    DAYS.forEach(day => {
+      ['morning','midday','evening','night'].forEach(block => {
+        map[day][block].sort((a, b) => a.order - b.order);
+      });
+    });
+    return map;
+  };
 
-  const weekRoutines = allRoutines[stuName] ?? initWeek();
+  const activeStu = stus[activeStuIdx] ?? null;
+  const weekRoutines = activeStu ? (allRoutines[activeStu.id] ?? {}) : {};
 
   const setWeekRoutines = (updater) => {
+    if (!activeStu) return;
     setAllRoutines(prev => ({
       ...prev,
-      [stuName]: typeof updater === "function"
-        ? updater(prev[stuName] ?? initWeek())
+      [activeStu.id]: typeof updater === "function"
+        ? updater(prev[activeStu.id] ?? {})
         : updater,
     }));
   };
 
+  const createTask = useCallback(async (day, block, taskData) => {
+    if (!activeStu) return;
+    const { task } = await api.createTask(activeStu.id, {
+      day, block, order: 0, allTeem: false, subtasks: [], ...taskData,
+    });
+    setAllRoutines(prev => {
+      const stuRoutines = { ...prev[activeStu.id] };
+      stuRoutines[day] = { ...stuRoutines[day] };
+      stuRoutines[day][block] = [...(stuRoutines[day][block] ?? []), task];
+      return { ...prev, [activeStu.id]: stuRoutines };
+    });
+    return task;
+  }, [activeStu]);
+
+  const updateTask = useCallback(async (taskId, updates) => {
+    if (!activeStu) return;
+    const { task } = await api.updateTask(taskId, updates);
+    setAllRoutines(prev => {
+      const stuRoutines = { ...prev[activeStu.id] };
+      stuRoutines[task.day] = { ...stuRoutines[task.day] };
+      stuRoutines[task.day][task.block] = stuRoutines[task.day][task.block].map(t =>
+        t.id === taskId ? task : t
+      );
+      return { ...prev, [activeStu.id]: stuRoutines };
+    });
+    return task;
+  }, [activeStu]);
+
+  const deleteTask = useCallback(async (taskId, day, block) => {
+    if (!activeStu) return;
+    await api.deleteTask(taskId);
+    setAllRoutines(prev => {
+      const stuRoutines = { ...prev[activeStu.id] };
+      stuRoutines[day] = { ...stuRoutines[day] };
+      stuRoutines[day][block] = stuRoutines[day][block].filter(t => t.id !== taskId);
+      return { ...prev, [activeStu.id]: stuRoutines };
+    });
+  }, [activeStu]);
+
   return (
-    <RoutinesContext.Provider value={{ weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus: STUS, allRoutines }}>
+    <RoutinesContext.Provider value={{
+      stus,
+      setStus,
+      activeStu: activeStuIdx,
+      setActiveStu: setActiveStuIdx,
+      weekRoutines,
+      setWeekRoutines,
+      createTask,
+      updateTask,
+      deleteTask,
+      allRoutines,
+      loading,
+    }}>
       {children}
     </RoutinesContext.Provider>
   );
