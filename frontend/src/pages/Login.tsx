@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { api } from '../sam/api'
 import './Login.css'
 
 export default function Login() {
@@ -17,24 +18,11 @@ export default function Login() {
     setLoading(true)
 
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setError(data.message || 'Invalid email or password.')
-        return
-      }
-
-      const data = await res.json()
-      if (data.token) localStorage.setItem('token', data.token)
+      const data = await api.login(email, password)
       if (data.token) localStorage.setItem('rooteem_token', data.token) // TODO: clear rooteem_token on logout
       navigate('/sam')
-    } catch {
-      setError('Unable to connect. Please try again.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to connect. Please try again.')
     } finally {
       setLoading(false)
     }
