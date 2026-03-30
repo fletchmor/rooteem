@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import authRouter from './routes/auth'
 import chatRouter from './routes/chat'
+import stusRouter from './routes/stus'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -10,13 +11,14 @@ const PORT = process.env.PORT || 3001
 const allowedOrigins = [
   'http://localhost:3000',
   process.env.FRONTEND_URL,
-].filter(Boolean)
+].filter((o): o is string => Boolean(o))
 
 app.use(cors({ origin: allowedOrigins, credentials: true }))
 app.use(express.json())
 
 app.use('/api/auth', authRouter)
 app.use('/api', chatRouter)
+app.use('/api/stus', stusRouter)
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
