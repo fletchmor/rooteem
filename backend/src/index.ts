@@ -5,6 +5,7 @@ import authRouter from './routes/auth'
 import chatRouter from './routes/chat'
 import stusRouter from './routes/stus'
 import tasksRouter from './routes/tasks'
+import completionsRouter from './routes/completions'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -21,6 +22,7 @@ app.use('/api/auth', authRouter)
 app.use('/api', chatRouter)
 app.use('/api/stus', stusRouter)
 app.use('/api', tasksRouter)
+app.use('/api', completionsRouter)
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
