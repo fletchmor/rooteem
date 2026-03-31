@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRoutines, getTodayIndex } from "./RoutinesContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [saiaTip, setSaiaTip] = useState("");
   const [saiaTipLoading, setSaiaTipLoading] = useState(false);
-  const [selectedDay, setSelectedDay] = useState(getTodayIndex);
-  const [expandedBlock, setExpandedBlock] = useState("morning");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedDay = parseInt(searchParams.get('day') ?? String(getTodayIndex()), 10);
+  const expandedBlock = searchParams.get('block') ?? 'morning';
   const [editingTask, setEditingTask] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
 
@@ -83,7 +84,7 @@ const Dashboard = () => {
   const stu = stus[activeStu];
 
   const fetchSaiaTip = useCallback((signal) => {
-    if (!stus[activeStu]) return;
+    if (!stu) return;
     setSaiaTipLoading(true);
     setSaiaTip("");
     const blocks = Object.values(routines).map(b => ({
@@ -154,7 +155,7 @@ const Dashboard = () => {
   );
 
   if (loading) return (
-    <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Figtree, system-ui, sans-serif", background: "#f5f7f5" }}>
+    <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Figtree, system-ui, sans-serif", background: COLORS.offWhite }}>
       <span style={{ color: "#9aaba3", fontSize: 15 }}>Loading…</span>
     </div>
   );
@@ -407,7 +408,10 @@ const Dashboard = () => {
             {DAYS_SHORT.map((day, i) => (
               <button
                 key={day}
-                onClick={() => { setSelectedDay(i); setQuickEditSubtask(null); }}
+                onClick={() => {
+                  setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('day', String(i)); return n; });
+                  setQuickEditSubtask(null);
+                }}
                 onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
                 onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
                 style={{
@@ -436,7 +440,12 @@ const Dashboard = () => {
               <div key={blockId} style={{ marginBottom: 12 }}>
                 {/* Block header */}
                 <div
-                  onClick={() => setExpandedBlock(isExpanded ? null : blockId)}
+                  onClick={() => setSearchParams(prev => {
+                    const n = new URLSearchParams(prev);
+                    if (isExpanded) n.delete('block');
+                    else n.set('block', blockId);
+                    return n;
+                  })}
                   onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}08`; }}
                   onMouseLeave={e => { e.currentTarget.style.background = COLORS.white; }}
                   style={{
