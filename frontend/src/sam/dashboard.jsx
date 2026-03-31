@@ -70,17 +70,6 @@ const Dashboard = () => {
     setTaskLimitWarning(null);
   };
 
-  // Saves the current quickEditSubtask state to the API
-  const commitQuickEditSubtask = (qes) => {
-    if (!qes || !qes.name.trim()) return;
-    const taskObj = routines[qes.blockId]?.tasks[qes.tIdx];
-    if (!taskObj?.id) return;
-    const updatedSubtasks = taskObj.subtasks.map((s, si) =>
-      si !== qes.sIdx ? s : { ...s, n: qes.name.trim(), m: typeof qes.minutes === "number" ? qes.minutes : 1 }
-    );
-    apiUpdateTask(taskObj.id, { subtasks: updatedSubtasks });
-  };
-
   const updateTask = (blockId, tIdx, draft, taskId) => {
     apiUpdateTask(taskId, { name: draft.name, subtasks: draft.subtasks });
     setEditingTask(null);
@@ -175,6 +164,7 @@ const Dashboard = () => {
           <img src="/logo.png" alt="Rooteem" style={{ width: 36, height: 36, objectFit: "contain", mixBlendMode: "multiply" }} />
           <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>Rooteem</span>
         </div>
+
 
         {/* Stu Switcher */}
         <div style={{ padding: "16px 16px 12px" }}>
@@ -683,7 +673,20 @@ const Dashboard = () => {
                                               <button
                                                 onClick={() => {
                                                   if (!quickEditSubtask.name.trim()) return;
-                                                  commitQuickEditSubtask(quickEditSubtask);
+                                                  setWeekRoutines(prev => ({
+                                                    ...prev,
+                                                    [dayKey]: {
+                                                      ...prev[dayKey],
+                                                      [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
+                                                        ti !== quickEditSubtask.tIdx ? t : {
+                                                          ...t,
+                                                          subtasks: t.subtasks.map((s, si) =>
+                                                            si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
+                                                          ),
+                                                        }
+                                                      ),
+                                                    },
+                                                  }));
                                                   setQuickEditSubtask(null);
                                                 }}
                                                 style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 5, padding: "3px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
@@ -701,7 +704,20 @@ const Dashboard = () => {
                                           key={sIdx}
                                           onClick={() => {
                                             if (quickEditSubtask && quickEditSubtask.name.trim()) {
-                                              commitQuickEditSubtask(quickEditSubtask);
+                                              setWeekRoutines(prev => ({
+                                                ...prev,
+                                                [dayKey]: {
+                                                  ...prev[dayKey],
+                                                  [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
+                                                    ti !== quickEditSubtask.tIdx ? t : {
+                                                      ...t,
+                                                      subtasks: t.subtasks.map((s, si) =>
+                                                        si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
+                                                      ),
+                                                    }
+                                                  ),
+                                                },
+                                              }));
                                             }
                                             setQuickEditSubtask({ blockId, tIdx, sIdx, name: st.n, minutes: st.m });
                                           }}

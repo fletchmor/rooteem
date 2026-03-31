@@ -11,8 +11,6 @@ const WeeklyView = () => {
   const [viewMode, setViewMode] = useState("block"); // "block" = one block at a time, "overview" = all blocks condensed
   const [notification, setNotification] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { day, block, taskIdx }
-  const [quickAddDay, setQuickAddDay] = useState(null); // which day column has quick-add open
-  const [quickAddName, setQuickAddName] = useState("");
   const [hoveredTask, setHoveredTask] = useState(null); // "day-block-idx"
   const [detailPopup, setDetailPopup] = useState(null); // { day, block, taskIdx }
   const [repeatingOpen, setRepeatingOpen] = useState(false); // expandable repeating tasks section
@@ -59,25 +57,6 @@ const WeeklyView = () => {
     });
     setDeleteConfirm(null);
     showNotif("Task removed");
-  };
-
-  // Light editing: quick-add a task to a day/block
-  const quickAdd = (day) => {
-    if (!quickAddName.trim()) return;
-    setWeekRoutines(prev => {
-      const updated = { ...prev };
-      updated[day] = { ...updated[day] };
-      const blockTasks = updated[day][activeBlock] || [];
-      updated[day][activeBlock] = [...blockTasks, {
-        name: quickAddName.trim(),
-        allTeem: false,
-        subtasks: [{n:"Step 1", m:5, d:"solo"}],
-      }];
-      return updated;
-    });
-    showNotif(`Added "${quickAddName.trim()}" to ${DAYS_FULL[DAYS.indexOf(day)]}`);
-    setQuickAddName("");
-    setQuickAddDay(null);
   };
 
   // Computed: day stats
@@ -156,7 +135,7 @@ const WeeklyView = () => {
             </div>
 
             {/* Edit in detail button */}
-            <button style={{
+            <button onClick={() => navigate("/sam/tasks")} style={{
               background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 10,
               padding: "8px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
               display: "flex", alignItems: "center", gap: 6
@@ -384,7 +363,7 @@ const WeeklyView = () => {
               ))}
 
               <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-                <button style={{
+                <button onClick={() => navigate("/sam/tasks")} style={{
                   background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 10,
                   padding: "10px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
                   display: "flex", alignItems: "center", gap: 6
@@ -508,39 +487,6 @@ const WeeklyView = () => {
                         );
                       })}
 
-                      {/* Quick add */}
-                      {quickAddDay === day ? (
-                        <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-                          <input
-                            autoFocus
-                            value={quickAddName}
-                            onChange={(e) => setQuickAddName(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === "Enter") quickAdd(day); if (e.key === "Escape") { setQuickAddDay(null); setQuickAddName(""); } }}
-                            placeholder="Task name..."
-                            style={{
-                              flex: 1, fontSize: 12, border: `1px solid ${COLORS.teal}`, borderRadius: 6,
-                              padding: "6px 8px", fontFamily: "inherit", outline: "none"
-                            }}
-                          />
-                          <button onClick={() => quickAdd(day)} style={{
-                            background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6,
-                            padding: "6px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit"
-                          }}>{"\u2713"}</button>
-                          <button onClick={() => { setQuickAddDay(null); setQuickAddName(""); }} style={{
-                            background: COLORS.white, color: COLORS.warmGray, border: `1px solid ${COLORS.border}`, borderRadius: 6,
-                            padding: "6px 8px", fontSize: 11, cursor: "pointer", fontFamily: "inherit"
-                          }}>{"\u2715"}</button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => { setQuickAddDay(day); setQuickAddName(""); }}
-                          style={{
-                            background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 8,
-                            padding: "6px", width: "100%", color: COLORS.teal, fontSize: 11,
-                            fontWeight: 500, cursor: "pointer", fontFamily: "inherit", marginTop: 2
-                          }}
-                        >+ Add</button>
-                      )}
                     </div>
 
                     {/* Day total footer */}
@@ -649,7 +595,7 @@ const WeeklyView = () => {
             fontWeight: 700, fontSize: 10, color: COLORS.teal, flexShrink: 0
           }}>Saia</div>
           <p style={{ fontSize: 13, color: COLORS.darkText, margin: 0, lineHeight: 1.5 }}>
-            <strong>Tip:</strong> Click any task to see its details. Use the "+ Add" button under any day to quickly add a task, or switch to the detail editor for full control over subtasks and timing.
+            <strong>Tip:</strong> Click any task to see its details. Switch to the detail editor for full control over subtasks and timing.
           </p>
         </div>
       </div>

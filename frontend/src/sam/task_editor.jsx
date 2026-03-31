@@ -134,6 +134,10 @@ const TaskEditor = () => {
     if (newIdx < 0 || newIdx >= blockTasks.length) return;
     const taskA = blockTasks[idx];
     const taskB = blockTasks[newIdx];
+    const updated = [...blockTasks];
+    updated[idx] = { ...taskB, order: idx };
+    updated[newIdx] = { ...taskA, order: newIdx };
+    updateBlock(updated);
     apiUpdateTask(taskA.id, { order: newIdx });
     apiUpdateTask(taskB.id, { order: idx });
     if (editingTaskIdx === idx) setEditingTaskIdx(newIdx);
