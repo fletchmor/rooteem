@@ -8,8 +8,12 @@ const Dashboard = () => {
   const [saiaTip, setSaiaTip] = useState("");
   const [saiaTipLoading, setSaiaTipLoading] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedDay = parseInt(searchParams.get('day') ?? String(getTodayIndex()), 10);
-  const expandedBlock = searchParams.get('block') ?? 'morning';
+  const rawDay = parseInt(searchParams.get('day') ?? '', 10);
+  const selectedDay = (Number.isFinite(rawDay) && rawDay >= 0 && rawDay <= 6)
+    ? rawDay
+    : getTodayIndex();
+  const rawBlock = searchParams.get('block');
+  const expandedBlock = rawBlock === 'none' ? null : ((rawBlock && rawBlock in BLOCK_META) ? rawBlock : 'morning');
   const [editingTask, setEditingTask] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
 
@@ -442,8 +446,7 @@ const Dashboard = () => {
                 <div
                   onClick={() => setSearchParams(prev => {
                     const n = new URLSearchParams(prev);
-                    if (isExpanded) n.delete('block');
-                    else n.set('block', blockId);
+                    n.set('block', isExpanded ? 'none' : blockId);
                     return n;
                   })}
                   onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}08`; }}
