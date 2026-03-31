@@ -21,7 +21,7 @@ const Dashboard = () => {
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
   const [showSettings, setShowSettings] = useState(false);
-  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask } = useRoutines();
+  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
   const routines = useMemo(() => {
@@ -83,6 +83,7 @@ const Dashboard = () => {
   const stu = stus[activeStu];
 
   const fetchSaiaTip = useCallback((signal) => {
+    if (!stus[activeStu]) return;
     setSaiaTipLoading(true);
     setSaiaTip("");
     const blocks = Object.values(routines).map(b => ({
@@ -117,7 +118,7 @@ const Dashboard = () => {
       if (err.name !== "AbortError") setSaiaTip("Unable to load tip right now.");
       setSaiaTipLoading(false);
     });
-  }, [activeStu, routines]);
+  }, [activeStu, routines, stus]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -150,6 +151,12 @@ const Dashboard = () => {
       if (t.allTeem) return s + t.subtasks.length;
       return s + t.subtasks.filter(st => st.d === "teem").length;
     }, 0), 0
+  );
+
+  if (loading) return (
+    <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Figtree, system-ui, sans-serif", background: "#f5f7f5" }}>
+      <span style={{ color: "#9aaba3", fontSize: 15 }}>Loading…</span>
+    </div>
   );
 
   return (
