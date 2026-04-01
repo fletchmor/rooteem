@@ -46,13 +46,20 @@ const Dashboard = () => {
     );
   }, [weekRoutines, dayKey]);
 
-  const addNewTask = (blockId) => {
+  const addNewTask = async (blockId) => {
+    const newIdx = (weekRoutines[dayKey]?.[blockId] || []).length;
     const newTask = {
-      name: `New task ${(weekRoutines[dayKey]?.[blockId] || []).length + 1}`,
+      name: `New task ${newIdx + 1}`,
       allTeem: false,
-      subtasks: [{n:"Step 1",m:5,d:"solo"},{n:"Step 2",m:5,d:"solo"}],
+      subtasks: [{n:"Step 1",m:5,d:"solo"}],
     };
-    createTask(dayKey, blockId, newTask);
+    const task = await createTask(dayKey, blockId, newTask);
+    if (task) {
+      setEditingTask(`${blockId}-${newIdx}`);
+      setEditDraft({ name: task.name, subtasks: task.subtasks.map(s => ({ ...s })) });
+      setSubtaskLimitWarning(false);
+      setQuickEditSubtask(null);
+    }
   };
 
   const addTaskToBlock = (blockId) => {

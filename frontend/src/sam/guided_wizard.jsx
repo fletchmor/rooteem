@@ -337,7 +337,7 @@ const GuidedWizard = () => {
                     </div>
 
                     {/* Task name */}
-                    <div style={{ flex: 1 }} onClick={() => isSelected && setExpandedTask(isExpanded ? null : `${blockId}-${taskName}`)}>
+                    <div style={{ flex: 1, cursor: isSelected ? "pointer" : "default" }} onClick={() => isSelected && setExpandedTask(isExpanded ? null : `${blockId}-${taskName}`)}>
                       <div style={{ fontSize: 15, fontWeight: 600, color: isSelected ? COLORS.darkText : COLORS.lightText }}>
                         {taskName}
                       </div>
