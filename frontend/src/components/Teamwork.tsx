@@ -8,7 +8,7 @@ export default function Teamwork() {
       <div className="container">
         <h2>Better Together</h2>
         <p className="teamwork__subtitle">
-          Rooteem is built around two roles that work as a team — because
+          rooteem is built around two roles that work as a team — because
           everyone deserves support, and everyone has something to give.
         </p>
         <div className="teamwork__cards">

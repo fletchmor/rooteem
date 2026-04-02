@@ -45,8 +45,8 @@ const StuSelector = () => {
       {/* Top bar */}
       <div style={{ background: COLORS.white, borderBottom: `1px solid ${COLORS.border}`, padding: "14px 32px", display: "flex", alignItems: "center", gap: 10 }}>
         <div onClick={() => navigate("/")} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-          <img src="/logo.png" alt="Rooteem" style={{ width: 32, height: 32, objectFit: "contain" }} />
-          <span style={{ fontSize: 18, fontWeight: 700, color: COLORS.darkText }}>Rooteem</span>
+          <img src="/logo.png" alt="rooteem" style={{ width: 32, height: 32, objectFit: "contain" }} />
+          <span style={{ fontSize: 18, fontWeight: 700, color: COLORS.darkText }}>rooteem</span>
         </div>
         <span style={{ marginLeft: "auto", fontSize: 13, color: COLORS.lightText }}>Sam (You)</span>
       </div>

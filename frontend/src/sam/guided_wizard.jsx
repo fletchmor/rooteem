@@ -135,7 +135,7 @@ const GuidedWizard = () => {
         <div style={{ background: COLORS.teal, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16, color: COLORS.teal }}>R</div>
-            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>Rooteem</span>
+            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>rooteem</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {[1, 2, 3].map(n => (
@@ -267,7 +267,7 @@ const GuidedWizard = () => {
         <div style={{ background: COLORS.teal, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16, color: COLORS.teal }}>R</div>
-            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>Rooteem</span>
+            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>rooteem</span>
           </div>
           <span style={{ color: COLORS.gold, fontSize: 13 }}>
             {currentBlock.icon} {currentBlock.label} &middot; Block {currentBlockIndex + 1} of {selectedBlocks.length}
@@ -484,7 +484,7 @@ const GuidedWizard = () => {
         <div style={{ background: COLORS.teal, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16, color: COLORS.teal }}>R</div>
-            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>Rooteem</span>
+            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>rooteem</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {[1, 2, 3].map(n => (

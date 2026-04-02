@@ -9,7 +9,7 @@ export default function Navbar() {
     <nav className="navbar" role="navigation" aria-label="Main navigation">
       <div className="container">
         <a href="#" className="navbar__logo">
-          <img src="/logo.png" alt="Rooteem logo" className="navbar__logo-img" />
+          <img src="/logo.png" alt="rooteem logo" className="navbar__logo-img" />
           rooteem
         </a>
         <button

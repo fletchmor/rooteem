@@ -15,7 +15,6 @@ import Features from './pages/Features'
 import WelcomeScreen from './sam/welcome'
 import GuidedWizard from './sam/guided_wizard'
 import Dashboard from './sam/dashboard'
-import TaskEditor from './sam/task_editor'
 import WeeklyView from './sam/weekly_view'
 import RewardsConfig from './sam/rewards_config'
 import StuSelector from './sam/StuSelector'
@@ -68,7 +67,6 @@ function App() {
         <Route path="/sam/welcome" element={<WelcomeScreen />} />
         <Route path="/sam/wizard" element={<GuidedWizard />} />
         <Route path="/sam/dashboard" element={<Dashboard />} />
-        <Route path="/sam/tasks" element={<TaskEditor />} />
         <Route path="/sam/weekly" element={<WeeklyView />} />
         <Route path="/sam/rewards" element={<RewardsConfig />} />
       </Route>

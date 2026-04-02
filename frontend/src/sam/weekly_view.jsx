@@ -108,8 +108,8 @@ const WeeklyView = () => {
               padding: "6px 12px", cursor: "pointer", fontSize: 13, color: COLORS.lightText, fontFamily: "inherit"
             }}>{"\u2190"} Back to Dashboard</button>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 700, color: COLORS.darkText, margin: 0 }}>
-                {"\u{1F4C5}"} Weekly View
+              <h1 style={{ fontSize: 22, fontWeight: 700, color: COLORS.darkText, margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+                <img src="/weeklyview.png" alt="Weekly View" style={{ width: 24, height: 24, objectFit: "contain", mixBlendMode: "multiply" }} /> Weekly View
               </h1>
               <p style={{ fontSize: 13, color: COLORS.lightText, margin: "2px 0 0" }}>
                 Maya's routine at a glance &middot; Week of March 9, 2026
@@ -134,14 +134,6 @@ const WeeklyView = () => {
               }}>Full overview</button>
             </div>
 
-            {/* Edit in detail button */}
-            <button onClick={() => navigate("/sam/tasks")} style={{
-              background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 10,
-              padding: "8px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
-              display: "flex", alignItems: "center", gap: 6
-            }}>
-              {"\u270F\uFE0F"} Edit in detail
-            </button>
           </div>
         </div>
 
@@ -194,7 +186,7 @@ const WeeklyView = () => {
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                 }}
               >
-                <span style={{ fontSize: 16 }}>{meta.icon}</span> {meta.label}
+                {blockId === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : <span style={{ fontSize: 16 }}>{meta.icon}</span>} {meta.label}
               </button>
             ))}
           </div>
@@ -321,7 +313,7 @@ const WeeklyView = () => {
                 <div>
                   <h3 style={{ fontSize: 18, fontWeight: 700, color: COLORS.darkText, margin: 0 }}>{task.name}</h3>
                   <p style={{ fontSize: 12, color: COLORS.lightText, margin: "2px 0 0" }}>
-                    {DAYS_FULL[DAYS.indexOf(detailPopup.day)]} &middot; {BLOCK_META[detailPopup.block].icon} {BLOCK_META[detailPopup.block].label} &middot; {totalMin} min
+                    {DAYS_FULL[DAYS.indexOf(detailPopup.day)]} &middot; {detailPopup.block === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : BLOCK_META[detailPopup.block].icon} {BLOCK_META[detailPopup.block].label} &middot; {totalMin} min
                   </p>
                 </div>
                 <button onClick={() => setDetailPopup(null)} style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: COLORS.warmGray }}>{"\u2715"}</button>
@@ -363,13 +355,6 @@ const WeeklyView = () => {
               ))}
 
               <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-                <button onClick={() => navigate("/sam/tasks")} style={{
-                  background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 10,
-                  padding: "10px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
-                  display: "flex", alignItems: "center", gap: 6
-                }}>
-                  {"\u270F\uFE0F"} Edit in detail view
-                </button>
                 <button onClick={() => {
                   setDeleteConfirm({ day: detailPopup.day, block: detailPopup.block, taskIdx: detailPopup.taskIdx });
                   setDetailPopup(null);
@@ -544,7 +529,7 @@ const WeeklyView = () => {
                             fontSize: 10, fontWeight: 600, color: COLORS.lightText,
                             textTransform: "uppercase", letterSpacing: "0.3px"
                           }}>
-                            <span style={{ fontSize: 12 }}>{meta.icon}</span> {meta.label}
+                            {blockId === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : <span style={{ fontSize: 12 }}>{meta.icon}</span>} {meta.label}
                             <span style={{ marginLeft: "auto", fontWeight: 400 }}>{blockMin}m</span>
                           </div>
 
@@ -595,7 +580,7 @@ const WeeklyView = () => {
             fontWeight: 700, fontSize: 10, color: COLORS.teal, flexShrink: 0
           }}>Saia</div>
           <p style={{ fontSize: 13, color: COLORS.darkText, margin: 0, lineHeight: 1.5 }}>
-            <strong>Tip:</strong> Click any task to see its details. Switch to the detail editor for full control over subtasks and timing.
+            <strong>Tip:</strong> Click any task to see its details.
           </p>
         </div>
       </div>

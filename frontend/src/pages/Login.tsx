@@ -32,7 +32,7 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <Link to="/" className="login-logo">
-          <img src="/logo.png" alt="Rooteem logo" />
+          <img src="/logo.png" alt="rooteem logo" />
           rooteem
         </Link>
 

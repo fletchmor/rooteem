@@ -26,6 +26,10 @@ const Dashboard = () => {
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
   const [showSettings, setShowSettings] = useState(false);
+  const [copyModeBlock, setCopyModeBlock] = useState(null);
+  const [selectedForCopy, setSelectedForCopy] = useState(new Set());
+  const [copyDestDays, setCopyDestDays] = useState(new Set([0]));
+  const [copyDestBlock, setCopyDestBlock] = useState(null);
   const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
@@ -83,6 +87,11 @@ const Dashboard = () => {
   };
 
   const updateTask = (blockId, tIdx, draft, taskId) => {
+    setWeekRoutines(prev => {
+      const block = [...(prev[dayKey]?.[blockId] || [])];
+      block[tIdx] = { ...block[tIdx], name: draft.name, subtasks: draft.subtasks };
+      return { ...prev, [dayKey]: { ...prev[dayKey], [blockId]: block } };
+    });
     apiUpdateTask(taskId, { name: draft.name, subtasks: draft.subtasks });
     setEditingTask(null);
     setEditDraft(null);
@@ -90,6 +99,51 @@ const Dashboard = () => {
 
   const deleteTask = (blockId, taskIndex, taskId) => {
     apiDeleteTask(taskId, dayKey, blockId);
+  };
+
+  const enterCopyMode = (blockId) => {
+    setCopyModeBlock(blockId);
+    setSelectedForCopy(new Set());
+    setCopyDestDays(new Set([selectedDay]));
+    setCopyDestBlock(blockId);
+    setEditingTask(null);
+    setEditDraft(null);
+  };
+
+  const exitCopyMode = () => {
+    setCopyModeBlock(null);
+    setSelectedForCopy(new Set());
+    setCopyDestDays(new Set([selectedDay]));
+    setCopyDestBlock(null);
+  };
+
+  const toggleCopySelect = (tIdx) => {
+    setSelectedForCopy(prev => {
+      const next = new Set(prev);
+      if (next.has(tIdx)) next.delete(tIdx);
+      else next.add(tIdx);
+      return next;
+    });
+  };
+
+  const executeCopy = async () => {
+    if (!copyModeBlock) return;
+    const srcBlock = routines[copyModeBlock];
+    const tasksToCopy = srcBlock.tasks.filter((_, i) => selectedForCopy.has(i));
+    try {
+      for (const dayIdx of copyDestDays) {
+        const destDayKey = DAYS_SHORT[dayIdx];
+        for (const task of tasksToCopy) {
+          await createTask(destDayKey, copyDestBlock, {
+            name: task.name,
+            subtasks: task.subtasks,
+            allTeem: task.allTeem ?? false,
+          });
+        }
+      }
+    } finally {
+      exitCopyMode();
+    }
   };
 
   const stu = stus[activeStu];
@@ -180,8 +234,8 @@ const Dashboard = () => {
           onClick={() => navigate("/sam")}
           style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)", cursor: "pointer" }}
         >
-          <img src="/logo.png" alt="Rooteem" style={{ width: 36, height: 36, objectFit: "contain", mixBlendMode: "multiply" }} />
-          <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>Rooteem</span>
+          <img src="/logo.png" alt="rooteem" style={{ width: 36, height: 36, objectFit: "contain", mixBlendMode: "multiply" }} />
+          <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>rooteem</span>
         </div>
 
 
@@ -222,10 +276,9 @@ const Dashboard = () => {
         <div style={{ padding: "8px 16px", flex: 1 }}>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 8 }}>Manage</div>
           {[
-            { icon: "\u{1F4CB}", label: "Today's Routine", active: true },
-            { icon: "\u{1F4C5}", label: "Weekly View", active: false, onClick: () => navigate("/sam/weekly") },
-            { icon: "\u270F\uFE0F", label: "Edit Routines", active: false, onClick: () => navigate("/sam/tasks") },
-            { icon: "\u{1F31F}", label: "Rewards", active: false, onClick: () => navigate("/sam/rewards") },
+            { icon: "\u{1F4CB}", img: "/routines.png", label: "Routines", active: true },
+            { icon: "\u{1F4C5}", img: "/weeklyview.png", label: "Weekly View", active: false, onClick: () => navigate("/sam/weekly") },
+            { icon: "\u{1F31F}", img: "/rewards.png", label: "Rewards", active: false, onClick: () => navigate("/sam/rewards") },
           ].map((item, i) => (
             <div
               key={i}
@@ -241,7 +294,9 @@ const Dashboard = () => {
                 transition: "background 0.15s, color 0.15s",
               }}
             >
-              <span style={{ fontSize: 16 }}>{item.icon}</span>
+              {item.img
+                ? <img src={item.img} alt={item.label} style={{ width: 16, height: 16, objectFit: "contain", filter: "invert(1)", mixBlendMode: "screen" }} />
+                : <span style={{ fontSize: 16 }}>{item.icon}</span>}
               {item.label}
             </div>
           ))}
@@ -456,8 +511,8 @@ const Dashboard = () => {
                     n.set('block', isExpanded ? 'none' : blockId);
                     return n;
                   })}
-                  onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}08`; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = COLORS.white; }}
+                  onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}08`; const img = e.currentTarget.querySelector('.morning-icon'); if (img) img.style.opacity = '0.5'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = COLORS.white; const img = e.currentTarget.querySelector('.morning-icon'); if (img) img.style.opacity = '1'; }}
                   style={{
                     display: "flex", alignItems: "center", gap: 12, padding: "14px 18px",
                     background: COLORS.white, borderRadius: isExpanded ? "14px 14px 0 0" : 14,
@@ -466,7 +521,16 @@ const Dashboard = () => {
                     cursor: "pointer", transition: "background 0.15s",
                   }}
                 >
-                  <span style={{ fontSize: 24 }}>{block.icon}</span>
+                  {blockId === "morning"
+                    ? <img src="/sun.png" alt="Morning" className="morning-icon" style={{ width: 28, height: 28, objectFit: "contain", transition: "opacity 0.15s", mixBlendMode: "multiply" }} />
+                    : blockId === "midday"
+                    ? <img src="/midday.png" alt="Midday" style={{ width: 28, height: 28, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    : blockId === "evening"
+                    ? <img src="/evening.png" alt="Evening" style={{ width: 28, height: 28, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    : blockId === "night"
+                    ? <img src="/moon.png" alt="Nighttime" style={{ width: 28, height: 28, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    : <span style={{ fontSize: 24 }}>{block.icon}</span>
+                  }
                   <div style={{ flex: 1 }}>
                     <span style={{ fontSize: 16, fontWeight: 600, color: COLORS.darkText }}>{block.label}</span>
                     <span style={{ fontSize: 13, color: COLORS.lightText, marginLeft: 8 }}>{block.time}</span>
@@ -487,7 +551,6 @@ const Dashboard = () => {
                     padding: "8px 12px 12px"
                   }}>
                     {block.tasks.map((task, tIdx) => {
-                      const isComplete = task.completed === task.total;
                       const isEditing = editingTask === `${blockId}-${tIdx}`;
                       const diffSummary = getDifficultySummary(task);
                       return (
@@ -498,16 +561,30 @@ const Dashboard = () => {
                             borderBottom: tIdx < block.tasks.length - 1 ? `1px solid ${COLORS.border}` : "none",
                           }}
                         >
-                          {/* Status indicator */}
-                          <div style={{
-                            width: 28, height: 28, borderRadius: 8, marginTop: 2, flexShrink: 0,
-                            background: isComplete ? COLORS.green : `${COLORS.teal}15`,
-                            border: `2px solid ${isComplete ? COLORS.green : COLORS.border}`,
-                            display: "flex", alignItems: "center", justifyContent: "center",
-                            color: COLORS.white, fontSize: 14, fontWeight: 700,
-                          }}>
-                            {isComplete && "\u2713"}
-                          </div>
+                          {/* Copy mode checkbox — shown only when this block is in copy mode */}
+                          {copyModeBlock === blockId ? (
+                            <div
+                              onClick={() => toggleCopySelect(tIdx)}
+                              style={{
+                                width: 24, height: 24, borderRadius: 6, marginTop: 4, flexShrink: 0,
+                                border: `2px solid ${selectedForCopy.has(tIdx) ? COLORS.teal : COLORS.border}`,
+                                background: selectedForCopy.has(tIdx) ? COLORS.teal : "transparent",
+                                display: "flex", alignItems: "center", justifyContent: "center",
+                                color: COLORS.white, fontSize: 14, fontWeight: 700, cursor: "pointer",
+                              }}
+                            >
+                              {selectedForCopy.has(tIdx) && "\u2713"}
+                            </div>
+                          ) : (
+                            /* Status indicator (default) */
+                            <div style={{
+                              width: 28, height: 28, borderRadius: 8, marginTop: 2, flexShrink: 0,
+                              background: `${COLORS.teal}15`,
+                              border: `2px solid ${COLORS.border}`,
+                              display: "flex", alignItems: "center", justifyContent: "center",
+                              color: COLORS.white, fontSize: 14, fontWeight: 700,
+                            }} />
+                          )}
 
                           {/* Task content */}
                           <div style={{ flex: 1 }}>
@@ -637,7 +714,7 @@ const Dashboard = () => {
                               /* ── View mode ── */
                               <>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                                  <span style={{ fontSize: 15, fontWeight: 600, color: isComplete ? COLORS.green : COLORS.darkText }}>
+                                  <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText }}>
                                     {task.name}
                                   </span>
                                   {diffSummary.allTeem ? (
@@ -661,7 +738,7 @@ const Dashboard = () => {
                                 </div>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                   <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border, overflow: "hidden" }}>
-                                    <div style={{ height: "100%", borderRadius: 3, width: `${(task.completed / task.total) * 100}%`, background: isComplete ? COLORS.green : COLORS.teal, transition: "width 0.3s" }} />
+                                    <div style={{ height: "100%", borderRadius: 3, width: `${(task.completed / task.total) * 100}%`, background: COLORS.teal, transition: "width 0.3s" }} />
                                   </div>
                                   <span style={{ fontSize: 12, color: COLORS.lightText, fontWeight: 500, whiteSpace: "nowrap" }}>{task.completed}/{task.total}</span>
                                 </div>
@@ -789,7 +866,7 @@ const Dashboard = () => {
                                   style={{ background: "none", color: COLORS.warmGray, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, lineHeight: 1, transition: "background 0.15s" }}
                                 >✕</button>
                               </>
-                            ) : (
+                            ) : copyModeBlock !== blockId ? (
                               <button
                                 onClick={() => {
                                   setEditingTask(`${blockId}-${tIdx}`);
@@ -802,7 +879,7 @@ const Dashboard = () => {
                                 onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = COLORS.warmGray; }}
                                 style={{ background: "none", border: "none", borderRadius: 6, padding: "4px 6px", cursor: "pointer", fontSize: 16, color: COLORS.warmGray, lineHeight: 1, transition: "background 0.15s, color 0.15s" }}
                               >{"\u270F\uFE0F"}</button>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       );
@@ -856,19 +933,125 @@ const Dashboard = () => {
                     )}
 
                     {/* Add task button */}
-                    <button
-                      onClick={() => addTaskToBlock(blockId)}
-                      onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; }}
-                      onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; }}
-                      style={{
-                        background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 10,
-                        padding: "10px", width: "100%", color: COLORS.teal, fontSize: 13,
-                        fontWeight: 500, cursor: "pointer", marginTop: 8, fontFamily: "inherit",
-                        transition: "background 0.15s, border-color 0.15s",
-                      }}
-                    >
-                      + Add a task to {block.label}
-                    </button>
+                    {copyModeBlock !== blockId && (
+                      <button
+                        onClick={() => addTaskToBlock(blockId)}
+                        onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; }}
+                        style={{
+                          background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 10,
+                          padding: "10px", width: "100%", color: COLORS.teal, fontSize: 13,
+                          fontWeight: 500, cursor: "pointer", marginTop: 8, fontFamily: "inherit",
+                          transition: "background 0.15s, border-color 0.15s",
+                        }}
+                      >
+                        + Add a task to {block.label}
+                      </button>
+                    )}
+
+                    {/* Copy tasks button — hidden while in copy mode for this block */}
+                    {copyModeBlock !== blockId && (
+                      <button
+                        onClick={() => enterCopyMode(blockId)}
+                        onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; e.currentTarget.style.color = COLORS.teal; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.color = COLORS.lightText; }}
+                        style={{
+                          background: "none", border: `1px dashed ${COLORS.border}`, borderRadius: 10,
+                          padding: "10px", width: "100%", color: COLORS.lightText, fontSize: 13,
+                          fontWeight: 500, cursor: "pointer", marginTop: 8, fontFamily: "inherit",
+                          transition: "background 0.15s, border-color 0.15s, color 0.15s",
+                        }}
+                      >
+                        Copy tasks to another day
+                      </button>
+                    )}
+
+                    {/* Copy mode destination picker */}
+                    {copyModeBlock === blockId && (
+                      <div style={{ marginTop: 16, padding: "16px", background: `${COLORS.teal}08`, borderRadius: 10, border: `1px solid ${COLORS.teal}30` }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.teal, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 10 }}>
+                          Copy to…
+                        </div>
+
+                        {/* Day selector — multi-select */}
+                        <div style={{ fontSize: 11, color: COLORS.lightText, fontWeight: 600, marginBottom: 6 }}>Days</div>
+                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 12 }}>
+                          {DAYS_SHORT.map((day, i) => {
+                            const isSelected = copyDestDays.has(i);
+                            return (
+                              <button
+                                key={day}
+                                onClick={() => setCopyDestDays(prev => {
+                                  const wasSelected = prev.has(i);
+                                  if (wasSelected && prev.size === 1) return prev; // keep at least one
+                                  const next = new Set(prev);
+                                  if (wasSelected) next.delete(i);
+                                  else next.add(i);
+                                  return next;
+                                })}
+                                style={{
+                                  padding: "5px 10px", borderRadius: 8, border: "none",
+                                  fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                                  background: isSelected ? COLORS.teal : COLORS.offWhite,
+                                  color: isSelected ? COLORS.white : COLORS.lightText,
+                                  transition: "background 0.15s, color 0.15s",
+                                }}
+                              >
+                                {day}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Block selector */}
+                        <div style={{ fontSize: 11, color: COLORS.lightText, fontWeight: 600, marginBottom: 6 }}>Block</div>
+                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 14 }}>
+                          {Object.entries(BLOCK_META).map(([bId, bMeta]) => (
+                            <button
+                              key={bId}
+                              onClick={() => setCopyDestBlock(bId)}
+                              style={{
+                                padding: "5px 10px", borderRadius: 8, border: "none",
+                                fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                                background: copyDestBlock === bId ? COLORS.teal : COLORS.offWhite,
+                                color: copyDestBlock === bId ? COLORS.white : COLORS.lightText,
+                                transition: "background 0.15s, color 0.15s",
+                              }}
+                            >
+                              {bId === "morning" ? <img src="/sun.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "midday" ? <img src="/midday.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "evening" ? <img src="/evening.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "night" ? <img src="/moon.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bMeta.icon} {bMeta.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Action buttons */}
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <button
+                            onClick={executeCopy}
+                            disabled={selectedForCopy.size === 0}
+                            style={{
+                              background: selectedForCopy.size === 0 ? COLORS.border : COLORS.teal,
+                              color: COLORS.white, border: "none", borderRadius: 8,
+                              padding: "8px 16px", fontSize: 13, fontWeight: 600,
+                              cursor: selectedForCopy.size === 0 ? "default" : "pointer",
+                              fontFamily: "inherit", transition: "background 0.15s",
+                            }}
+                          >
+                            Copy {selectedForCopy.size > 0 ? `${selectedForCopy.size} task${selectedForCopy.size > 1 ? "s" : ""}` : "tasks"}
+                          </button>
+                          <button
+                            onClick={exitCopyMode}
+                            style={{
+                              background: "none", color: COLORS.lightText,
+                              border: `1px solid ${COLORS.border}`, borderRadius: 8,
+                              padding: "8px 16px", fontSize: 13, fontWeight: 600,
+                              cursor: "pointer", fontFamily: "inherit",
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
