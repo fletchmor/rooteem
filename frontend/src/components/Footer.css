@@ -7,7 +7,13 @@
 }
 
 .footer .container {
-  display: contents;
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.footer__left {
+  flex-shrink: 0;
 }
 
 .footer__brand {
@@ -24,4 +30,23 @@
   height: 1.6rem;
   width: auto;
   opacity: 0.9;
+}
+
+.footer__privacy {
+  margin-top: 0;
+  font-size: 0.8rem;
+  color: rgba(0, 0, 0, 0.35);
+  line-height: 1.7;
+  max-width: 700px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.footer__privacy a {
+  color: rgba(0, 0, 0, 0.45);
+  text-decoration: underline;
+}
+
+.footer__privacy-link {
+  color: rgba(0, 0, 0, 0.55);
 }

@@ -1,0 +1,43 @@
+.teemwork-page {
+  min-height: 100vh;
+  background: var(--cream-light);
+  padding: 2rem clamp(1.5rem, 6vw, 5rem) var(--section-padding);
+  position: relative;
+}
+
+.teemwork-page__back {
+  display: inline-block;
+  font-size: 0.95rem;
+  color: var(--sage-dark);
+  text-decoration: none;
+  margin-bottom: 2rem;
+  transition: color var(--transition-base);
+}
+
+.teemwork-page__back:hover {
+  color: var(--sage);
+}
+
+.teemwork-page__container {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.teemwork-page h1 {
+  margin-bottom: 1.5rem;
+}
+
+.teemwork-page__lead {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--sage-dark);
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.teemwork-page__body {
+  font-size: 1.05rem;
+  color: #4a5a50;
+  line-height: 1.8;
+}

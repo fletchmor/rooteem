@@ -1,0 +1,52 @@
+.klm-page {
+  min-height: 100vh;
+  background: var(--cream-light);
+  padding: 2rem clamp(1.5rem, 6vw, 5rem) var(--section-padding);
+  position: relative;
+}
+
+.klm-page__back {
+  display: inline-block;
+  font-size: 0.95rem;
+  color: var(--sage-dark);
+  text-decoration: none;
+  margin-bottom: 2rem;
+  transition: color var(--transition-base);
+}
+
+.klm-page__back:hover {
+  color: var(--sage);
+}
+
+.klm-page__container {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.klm-page__eyebrow {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #4a5a50;
+  margin-bottom: 0.5rem;
+}
+
+.klm-page__title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--sage-dark);
+  margin-bottom: 1.5rem;
+}
+
+.klm-page__body {
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: #4a5a50;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+
+.klm-page__image {
+  width: 100%;
+  border-radius: 10px;
+}
