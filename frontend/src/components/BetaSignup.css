@@ -57,13 +57,27 @@
   transition: background var(--transition-base), transform var(--transition-base);
 }
 
+.beta-signup__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.beta-signup__error {
+  font-size: 0.875rem;
+  color: #c0392b;
+  text-align: left;
+  max-width: 100%;
+  margin: 0;
+}
+
 .beta-signup__submit:hover {
   background: var(--sage);
   transform: translateY(-1px);
 }
 
 .beta-signup__success {
-  background: rgba(255, 255, 255, 0.4);
+  background: transparent;
   border-radius: 8px;
   padding: 1.5rem;
   max-width: 400px;
