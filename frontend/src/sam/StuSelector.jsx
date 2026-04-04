@@ -53,6 +53,22 @@ const StuSelector = () => {
 
       {/* Content */}
       <div style={{ maxWidth: 600, margin: "60px auto", padding: "0 24px" }}>
+
+        {/* Welcome message */}
+        <div style={{ textAlign: "center", marginBottom: 48 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: COLORS.darkText, margin: "0 0 16px" }}>
+            Welcome Sam!
+          </h2>
+          <p style={{ fontSize: 14, color: COLORS.lightText, lineHeight: 1.75, margin: "0 0 12px" }}>
+            At Rooteem, our philosophy is that life has a lot of moving parts. We want to help you create gentle,
+            structured routines that make daily tasks feel manageable — for yourself and Stu.
+          </p>
+          <p style={{ fontSize: 14, color: COLORS.lightText, lineHeight: 1.75, margin: 0 }}>
+            Through this set up we want to help you create tasks that focus on the small steps, celebrating
+            momentum multiple times a day. The big wins will come and we will celebrate those too!
+          </p>
+        </div>
+
         <h1 style={{ fontSize: 24, fontWeight: 700, color: COLORS.darkText, margin: "0 0 6px" }}>
           Who are you setting up today?
         </h1>

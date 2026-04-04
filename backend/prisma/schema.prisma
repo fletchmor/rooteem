@@ -44,6 +44,13 @@ model Task {
   completions TaskCompletion[]
 }
 
+model BetaSignup {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
 model TaskCompletion {
   id          String   @id @default(cuid())
   taskId      String

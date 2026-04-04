@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express'
 import nodemailer from 'nodemailer'
+import prisma from '../lib/prisma'
 
 const router = Router()
 
@@ -32,6 +33,14 @@ router.post('/beta-signup', async (req: Request, res: Response) => {
   }
 
   try {
+    const existing = await prisma.betaSignup.findUnique({ where: { email: email.trim() } })
+    if (existing) {
+      res.status(409).json({ message: 'That email is already signed up!' })
+      return
+    }
+
+    await prisma.betaSignup.create({ data: { name: name.trim(), email: email.trim() } })
+
     const transporter = createTransport()
     await transporter.sendMail({
       from: process.env.SMTP_FROM || process.env.SMTP_USER,
@@ -42,8 +51,8 @@ router.post('/beta-signup', async (req: Request, res: Response) => {
     })
     res.json({ success: true })
   } catch (err) {
-    console.error('Beta signup email error:', err)
-    res.status(500).json({ message: 'Failed to send confirmation email. Please try again.' })
+    console.error('Beta signup error:', err)
+    res.status(500).json({ message: 'Failed to sign up. Please try again.' })
   }
 })
 

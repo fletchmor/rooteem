@@ -43,20 +43,25 @@ router.post('/login', async (req: Request, res: Response) => {
     return
   }
 
-  const user = await prisma.user.findUnique({ where: { email } })
-  if (!user) {
-    res.status(401).json({ message: 'Invalid email or password' })
-    return
-  }
+  try {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user) {
+      res.status(401).json({ message: 'Invalid email or password' })
+      return
+    }
 
-  const valid = await bcrypt.compare(password, user.password)
-  if (!valid) {
-    res.status(401).json({ message: 'Invalid email or password' })
-    return
-  }
+    const valid = await bcrypt.compare(password, user.password)
+    if (!valid) {
+      res.status(401).json({ message: 'Invalid email or password' })
+      return
+    }
 
-  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '7d' })
-  res.json({ token, user: { id: user.id, email: user.email, name: user.name } })
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '7d' })
+    res.json({ token, user: { id: user.id, email: user.email, name: user.name } })
+  } catch (err) {
+    console.error('Login error:', err)
+    res.status(500).json({ message: 'Something went wrong. Please try again.' })
+  }
 })
 
 // GET /api/auth/me  (protected example)
