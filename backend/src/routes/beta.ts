@@ -41,15 +41,20 @@ router.post('/beta-signup', async (req: Request, res: Response) => {
 
     await prisma.betaSignup.create({ data: { name: name.trim(), email: email.trim() } })
 
-    const transporter = createTransport()
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
-      to: email.trim(),
-      subject: 'Rooteem Beta Program',
-      text: 'Thank you for your interest in our Beta User program! We are excited to share our new product with you.',
-      html: '<p>Thank you for your interest in our Beta User program! We are excited to share our new product with you.</p>',
-    })
     res.json({ success: true })
+
+    try {
+      const transporter = createTransport()
+      await transporter.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: email.trim(),
+        subject: 'Rooteem Beta Program',
+        text: 'Thank you for your interest in our Beta User program! We are excited to share our new product with you.',
+        html: '<p>Thank you for your interest in our Beta User program! We are excited to share our new product with you.</p>',
+      })
+    } catch (emailErr) {
+      console.error('Beta signup email failed (user was saved):', emailErr)
+    }
   } catch (err) {
     console.error('Beta signup error:', err)
     res.status(500).json({ message: 'Failed to sign up. Please try again.' })
