@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
 import './Privacy.css'
 
 export default function Privacy() {
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="privacy-page">
-      <Link to="/" className="privacy-page__back">← Back</Link>
+      <button className="privacy-page__back" onClick={() => window.history.back()}>← Back</button>
       <div className="privacy-page__container">
         <h1>Full Privacy Policy</h1>
         <p className="privacy-page__meta">Effective Date: March 30, 2026 &nbsp;·&nbsp; Last Updated: March 30, 2026</p>

@@ -1,10 +1,13 @@
-import { Link } from 'react-router-dom'
+
+
+import { useLayoutEffect } from 'react'
 import './Teemwork.css'
 
 export default function Teemwork() {
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="teemwork-page">
-      <Link to="/" className="teemwork-page__back">← Back</Link>
+      <button className="teemwork-page__back" onClick={() => window.history.back()}>← Back</button>
       <div className="teemwork-page__container">
         <h1>Teemwork</h1>
         <p className="teemwork-page__lead">

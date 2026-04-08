@@ -24,10 +24,11 @@ export default function Navbar() {
         <div className={`navbar__links${open ? ' navbar__links--open' : ''}`}>
           <a href="#how-it-works" onClick={() => setOpen(false)}>How It Works</a>
           <a href="#principles" onClick={() => setOpen(false)}>Principles</a>
-          <Link to="/teemwork" onClick={() => setOpen(false)}>Teemwork</Link>
-          <Link to="/klm" onClick={() => setOpen(false)}>KLM</Link>
+          <a href="#teamwork" onClick={() => setOpen(false)}>Teemwork</a>
+          <a href="#kindnessmodel" onClick={() => setOpen(false)}>KLM</a>
           <a href="#hardware" onClick={() => setOpen(false)}>Hardware</a>
           <a href="#beta" onClick={() => setOpen(false)}>Join Beta</a>
+          <a href="#about" onClick={() => setOpen(false)}>About Us</a>
           <Link to="/login" className="navbar__login" onClick={() => setOpen(false)}>Log In</Link>
         </div>
       </div>

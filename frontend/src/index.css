@@ -9,6 +9,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -55,7 +56,7 @@ body {
   font-size: clamp(0.95rem, 1.5vw, 1.05rem);
   line-height: 1.7;
   color: var(--dark-text);
-  background-color: var(--white);
+  background-color: var(--cream-light);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
 import './Features.css'
 
 export default function Features() {
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="features-page">
-      <Link to="/" className="features-page__back">← Back</Link>
+      <button className="features-page__back" onClick={() => window.history.back()}>← Back</button>
       <div className="features-page__container">
 
         <p className="features-page__body">

@@ -6,7 +6,7 @@ export default function Teamwork() {
   return (
     <section id="teamwork" className="teamwork" data-reveal>
       <div className="container">
-        <h2>Better Together</h2>
+        <h2>Teemwork</h2>
         <p className="teamwork__subtitle">
           rooteem is built around two roles that work as a team — because
           everyone deserves support, and everyone has something to give.

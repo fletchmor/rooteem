@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
 import './KLM.css'
 
 export default function KLM() {
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="klm-page">
-      <Link to="/" className="klm-page__back">← Back</Link>
+      <button className="klm-page__back" onClick={() => window.history.back()}>← Back</button>
       <div className="klm-page__container">
         <p className="klm-page__eyebrow">proprietary technology</p>
         <h1 className="klm-page__title">The Kindness Language Model</h1>

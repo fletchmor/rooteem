@@ -36,7 +36,7 @@ export default function Login() {
           rooteem
         </Link>
 
-        <Link to="/" className="login-back">← Back</Link>
+        <button className="login-back" onClick={() => window.history.back()}>← Back</button>
 
         <h1>Welcome back</h1>
         <p className="login-sub">Sign in to your account</p>

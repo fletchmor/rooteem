@@ -12,6 +12,11 @@
   text-decoration: none;
   margin-bottom: 2rem;
   transition: color var(--transition-base);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .teemwork-page__back:hover {

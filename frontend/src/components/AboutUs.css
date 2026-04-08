@@ -1,0 +1,35 @@
+.about-us {
+  background: var(--cream-light);
+  padding: var(--section-padding);
+  text-align: center;
+}
+
+.about-us h2 {
+  margin-bottom: 0.75rem;
+}
+
+.about-us__subtitle {
+  color: #4a5a50;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+}
+
+.about-us__link {
+  display: inline-block;
+  padding: 0.8rem 2rem;
+  background: var(--sage-dark);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background var(--transition-base), transform var(--transition-base);
+}
+
+.about-us__link:hover {
+  background: var(--sage);
+  color: #fff;
+  transform: translateY(-1px);
+}
