@@ -112,7 +112,7 @@ const WeeklyView = () => {
                 <img src="/weeklyview.png" alt="Weekly View" style={{ width: 24, height: 24, objectFit: "contain", mixBlendMode: "multiply" }} /> Weekly View
               </h1>
               <p style={{ fontSize: 13, color: COLORS.lightText, margin: "2px 0 0" }}>
-                Maya's routine at a glance &middot; Week of March 9, 2026
+                Maya's routine at a glance &middot; Week of {(() => { const mon = new Date(); mon.setDate(mon.getDate() - getTodayIndex()); return mon.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); })()}
               </p>
             </div>
           </div>
@@ -493,7 +493,7 @@ const WeeklyView = () => {
             {DAYS.map((day, dIdx) => {
               const routine = weekRoutines[day];
               const dayStats = getDayStats(day);
-              const isToday = dIdx === 3;
+              const isToday = dIdx === todayIndex;
 
               return (
                 <div key={day} style={{

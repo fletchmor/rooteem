@@ -476,26 +476,33 @@ const Dashboard = () => {
           </div>
           {/* Day selector */}
           <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 12, display: "flex", gap: 6 }}>
-            {DAYS_SHORT.map((day, i) => (
-              <button
-                key={day}
-                onClick={() => {
-                  setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('day', String(i)); return n; });
-                  setQuickEditSubtask(null);
-                }}
-                onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
-                onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
-                style={{
-                  width: 42, height: 42, borderRadius: 10, border: "none",
-                  fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
-                  background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
-                  color: selectedDay === i ? COLORS.white : COLORS.lightText,
-                  transition: "background 0.15s, color 0.15s",
-                }}
-              >
-                {day}
-              </button>
-            ))}
+            {DAYS_SHORT.map((day, i) => {
+              const dayDate = new Date();
+              dayDate.setDate(dayDate.getDate() + (i - getTodayIndex()));
+              const dateNum = dayDate.getDate();
+              return (
+                <button
+                  key={day}
+                  onClick={() => {
+                    setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('day', String(i)); return n; });
+                    setQuickEditSubtask(null);
+                  }}
+                  onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
+                  onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
+                  style={{
+                    width: 48, height: 52, borderRadius: 10, border: "none",
+                    fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                    background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
+                    color: selectedDay === i ? COLORS.white : COLORS.lightText,
+                    transition: "background 0.15s, color 0.15s",
+                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+                  }}
+                >
+                  <span style={{ fontSize: 11, fontWeight: 600 }}>{day}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700 }}>{dateNum}</span>
+                </button>
+              );
+            })}
           </div>
           </div>
         </div>
