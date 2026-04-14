@@ -33,6 +33,12 @@ const Dashboard = () => {
   const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
+  const selectedDate = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + (selectedDay - getTodayIndex()));
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  })();
+
   const routines = useMemo(() => {
     const dayData = weekRoutines[dayKey] || {};
     return Object.fromEntries(
@@ -234,8 +240,7 @@ const Dashboard = () => {
           onClick={() => navigate("/sam")}
           style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)", cursor: "pointer" }}
         >
-          <img src="/logo.png" alt="rooteem" style={{ width: 36, height: 36, objectFit: "contain", mixBlendMode: "multiply" }} />
-          <span style={{ color: COLORS.white, fontSize: 20, fontWeight: 600 }}>rooteem</span>
+          <img src="/Rooteem.png" alt="Rooteem" style={{ height: 36, width: "auto", mixBlendMode: "multiply" }} />
         </div>
 
 
@@ -418,7 +423,7 @@ const Dashboard = () => {
             {stu.name}'s Routine
           </h1>
           <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
-            {DAYS_FULL[selectedDay]}, March 12, 2026
+            {selectedDate}
           </p>
         </div>
 

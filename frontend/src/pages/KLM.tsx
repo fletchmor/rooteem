@@ -14,7 +14,7 @@ export default function KLM() {
           A system designed to communicate with warmth, empathy, and understanding.
           It doesn't push you. It doesn't guilt you. It meets you where you are, every single time.
         </p>
-        <img src="/klm.png" alt="Kindness Language Model" className="klm-page__image" />
+        <img src="/word-path.png" alt="Kindness Language Model" className="klm-page__image" />
       </div>
     </div>
   )

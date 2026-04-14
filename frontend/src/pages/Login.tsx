@@ -32,8 +32,7 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <Link to="/" className="login-logo">
-          <img src="/logo.png" alt="rooteem logo" />
-          rooteem
+          <img src="/Rooteem.png" alt="Rooteem" />
         </Link>
 
         <button className="login-back" onClick={() => window.history.back()}>← Back</button>
