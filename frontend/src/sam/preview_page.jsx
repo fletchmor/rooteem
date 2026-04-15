@@ -75,8 +75,8 @@ const PreviewPage = () => {
     }}>
       {/* Back link */}
       <a
-        href="/sam/weekly"
-        onClick={(e) => { e.preventDefault(); navigate("/sam/weekly"); }}
+        href="/sam/dashboard"
+        onClick={(e) => { e.preventDefault(); navigate("/sam/dashboard"); }}
         style={{
           fontSize: 14, color: "#636e72", textDecoration: "none",
           cursor: "pointer", display: "inline-block", marginBottom: 24,

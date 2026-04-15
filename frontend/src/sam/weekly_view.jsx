@@ -8,8 +8,8 @@ const WeeklyView = () => {
   const { weekRoutines, setWeekRoutines, activeWeekStart, stus, activeStu } = useRoutines();
   const stuName = stus[activeStu]?.name ?? "Stu";
   const todayIndex = getTodayIndex();
-  const [activeBlock, setActiveBlock] = useState("morning"); // which time block row to show
-  const [viewMode, setViewMode] = useState("block"); // "block" = one block at a time, "overview" = all blocks condensed
+  const [activeDay, setActiveDay] = useState(DAYS[todayIndex]); // which day to show
+  const [viewMode, setViewMode] = useState("day"); // "day" = one day at a time, "overview" = all days condensed
   const [notification, setNotification] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { day, block, taskIdx }
   const [hoveredTask, setHoveredTask] = useState(null); // "day-block-idx"
@@ -121,12 +121,12 @@ const WeeklyView = () => {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {/* View toggle */}
             <div style={{ display: "flex", background: COLORS.offWhite, borderRadius: 10, padding: 3 }}>
-              <button onClick={() => setViewMode("block")} style={{
+              <button onClick={() => setViewMode("day")} style={{
                 padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
                 fontFamily: "inherit", border: "none",
-                background: viewMode === "block" ? COLORS.teal : "transparent",
-                color: viewMode === "block" ? COLORS.white : COLORS.lightText,
-              }}>By time block</button>
+                background: viewMode === "day" ? COLORS.teal : "transparent",
+                color: viewMode === "day" ? COLORS.white : COLORS.lightText,
+              }}>By day</button>
               <button onClick={() => setViewMode("overview")} style={{
                 padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
                 fontFamily: "inherit", border: "none",
@@ -172,26 +172,29 @@ const WeeklyView = () => {
           </div>
         </div>
 
-        {/* Time block tabs (only in "block" view mode) */}
-        {viewMode === "block" && (
-          <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
-            {Object.entries(BLOCK_META).map(([blockId, meta]) => (
+        {/* Day tabs */}
+        <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
+          {DAYS.map((day, dIdx) => {
+            const isToday = dIdx === todayIndex;
+            const isActive = activeDay === day;
+            return (
               <button
-                key={blockId}
-                onClick={() => setActiveBlock(blockId)}
+                key={day}
+                onClick={() => { setActiveDay(day); setViewMode("day"); }}
                 style={{
                   flex: 1, padding: "10px 0", borderRadius: 10, border: "none",
                   fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
-                  background: activeBlock === blockId ? COLORS.teal : COLORS.offWhite,
-                  color: activeBlock === blockId ? COLORS.white : COLORS.lightText,
-                  display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+                  background: isActive ? COLORS.teal : isToday ? COLORS.tealPale : COLORS.offWhite,
+                  color: isActive ? COLORS.white : isToday ? COLORS.teal : COLORS.lightText,
+                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
                 }}
               >
-                {blockId === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 16, height: 16, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : <span style={{ fontSize: 16 }}>{meta.icon}</span>} {meta.label}
+                <span>{day}</span>
+                {isToday && <span style={{ fontSize: 9, fontWeight: 700, opacity: isActive ? 0.8 : 1 }}>Today</span>}
               </button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
 
       {/* Repeating tasks expandable section */}
@@ -373,120 +376,92 @@ const WeeklyView = () => {
 
       {/* MAIN GRID */}
       <div style={{ padding: "20px 24px" }}>
-        {viewMode === "block" ? (
-          /* === BLOCK VIEW: One time block across all 7 days === */
+        {viewMode === "day" ? (
+          /* === DAY VIEW: All time blocks for the selected day === */
           <div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 10 }}>
-              {DAYS.map((day, dIdx) => {
-                const tasks = weekRoutines[day][activeBlock] || [];
-                const totalMin = getBlockMinutes(tasks);
-                const dayStats = getDayStats(day);
-                const isToday = dIdx === todayIndex;
-
-                return (
-                  <div key={day} style={{
-                    background: COLORS.white, borderRadius: 14,
-                    border: isToday ? `2px solid ${COLORS.teal}` : `1px solid ${COLORS.border}`,
-                    overflow: "hidden", display: "flex", flexDirection: "column",
+            {Object.entries(BLOCK_META).map(([blockId, meta]) => {
+              const tasks = weekRoutines[activeDay]?.[blockId] || [];
+              const totalMin = getBlockMinutes(tasks);
+              return (
+                <div key={blockId} style={{ marginBottom: 12 }}>
+                  {/* Block header */}
+                  <div style={{
+                    display: "flex", alignItems: "center", gap: 10, padding: "12px 18px",
+                    background: COLORS.white, borderRadius: tasks.length > 0 ? "14px 14px 0 0" : 14,
+                    border: `1px solid ${COLORS.border}`,
                   }}>
-                    {/* Day header */}
-                    <div style={{
-                      padding: "12px 14px 10px", borderBottom: `1px solid ${COLORS.border}`,
-                      background: isToday ? COLORS.tealPale : "transparent"
-                    }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: isToday ? COLORS.teal : COLORS.darkText }}>
-                            {isToday ? `${DAYS_FULL[dIdx]} (Today)` : DAYS_FULL[dIdx]}
-                          </div>
-                          <div style={{ fontSize: 11, color: COLORS.lightText }}>
-                            {tasks.length} tasks &middot; {totalMin}m
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    {blockId === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
+                      : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
+                      : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
+                      : <img src="/moon.png" alt="Nighttime" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />}
+                    <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText }}>{meta.label}</span>
+                    <span style={{ fontSize: 12, color: COLORS.lightText, marginLeft: 4 }}>{tasks.length} tasks &middot; {totalMin}m</span>
+                  </div>
 
-                    {/* Task list */}
-                    <div style={{ padding: "8px 8px", flex: 1 }}>
-                      {tasks.length === 0 && (
-                        <div style={{ textAlign: "center", padding: "16px 0", fontSize: 12, color: COLORS.warmGray }}>
-                          No tasks yet
-                        </div>
-                      )}
+                  {/* Task list */}
+                  {tasks.length > 0 && (
+                    <div style={{
+                      background: COLORS.white, borderRadius: "0 0 14px 14px",
+                      border: `1px solid ${COLORS.border}`, borderTop: "none",
+                      padding: "8px 12px 12px",
+                    }}>
                       {tasks.map((task, tIdx) => {
                         const diff = getDifficultySummary(task);
                         const tMin = getTaskMinutes(task);
-                        const hKey = `${day}-${activeBlock}-${tIdx}`;
+                        const hKey = `${activeDay}-${blockId}-${tIdx}`;
                         const isHovered = hoveredTask === hKey;
-
                         return (
                           <div
                             key={tIdx}
                             onMouseEnter={() => setHoveredTask(hKey)}
                             onMouseLeave={() => setHoveredTask(null)}
-                            onClick={() => setDetailPopup({ day, block: activeBlock, taskIdx: tIdx })}
+                            onClick={() => setDetailPopup({ day: activeDay, block: blockId, taskIdx: tIdx })}
                             style={{
-                              padding: "8px 10px", borderRadius: 10, marginBottom: 6,
+                              padding: "10px 12px", borderRadius: 10, marginBottom: 6,
                               background: isHovered ? COLORS.tealPale : "#f9f9f9",
                               border: `1px solid ${isHovered ? COLORS.teal + "40" : "transparent"}`,
-                              cursor: "pointer", transition: "all 0.15s",
-                              position: "relative",
+                              cursor: "pointer", transition: "all 0.15s", position: "relative",
+                              display: "flex", alignItems: "center", gap: 12,
                             }}
                           >
-                            <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.darkText, marginBottom: 4 }}>
-                              {task.name}
-                            </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
-                              <span style={{ fontSize: 10, color: COLORS.lightText }}>
-                                {task.subtasks.length} steps &middot; {tMin}m
-                              </span>
-                              {diff.allTeem ? (
-                                <span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 6, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>
-                                  Teem (all)
-                                </span>
-                              ) : diff.teem > 0 && diff.solo > 0 ? (
-                                <>
-                                  <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 6, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diff.solo}S</span>
-                                  <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 6, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diff.teem}T</span>
-                                </>
-                              ) : diff.teem > 0 ? (
-                                <span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 6, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>Teem</span>
-                              ) : (
-                                <span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 6, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>Solo</span>
-                              )}
-                            </div>
-
-                            {/* Hover actions */}
-                            {isHovered && (
-                              <div style={{
-                                position: "absolute", top: 4, right: 4, display: "flex", gap: 2
-                              }}>
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); setDeleteConfirm({ day, block: activeBlock, taskIdx: tIdx }); }}
-                                  title="Remove"
-                                  style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "2px 5px", fontSize: 11, cursor: "pointer", color: COLORS.warmGray, lineHeight: 1 }}>
-                                  {"\u{1F5D1}\uFE0F"}
-                                </button>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ fontSize: 14, fontWeight: 600, color: COLORS.darkText, marginBottom: 3 }}>
+                                {task.name}
                               </div>
+                              <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+                                <span style={{ fontSize: 11, color: COLORS.lightText }}>
+                                  {task.subtasks.length} steps &middot; {tMin}m
+                                </span>
+                                {diff.allTeem ? (
+                                  <span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 6, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>Teem (all)</span>
+                                ) : diff.teem > 0 && diff.solo > 0 ? (
+                                  <>
+                                    <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 6, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diff.solo}S</span>
+                                    <span style={{ fontSize: 9, padding: "1px 5px", borderRadius: 6, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diff.teem}T</span>
+                                  </>
+                                ) : diff.teem > 0 ? (
+                                  <span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 6, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>Teem</span>
+                                ) : (
+                                  <span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 6, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>Solo</span>
+                                )}
+                              </div>
+                            </div>
+                            {isHovered && (
+                              <button
+                                onClick={(e) => { e.stopPropagation(); setDeleteConfirm({ day: activeDay, block: blockId, taskIdx: tIdx }); }}
+                                title="Remove"
+                                style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "2px 5px", fontSize: 11, cursor: "pointer", color: COLORS.warmGray, lineHeight: 1, flexShrink: 0 }}>
+                                {"\u{1F5D1}\uFE0F"}
+                              </button>
                             )}
                           </div>
                         );
                       })}
-
                     </div>
-
-                    {/* Day total footer */}
-                    <div style={{
-                      padding: "8px 12px", borderTop: `1px solid ${COLORS.border}`,
-                      display: "flex", justifyContent: "space-between", fontSize: 10, color: COLORS.lightText
-                    }}>
-                      <span>All blocks: {dayStats.totalTasks} tasks</span>
-                      <span>{dayStats.totalMin}m total</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         ) : (
           /* === OVERVIEW MODE: All blocks condensed per day === */
