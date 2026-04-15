@@ -574,10 +574,10 @@ const Dashboard = () => {
               background: COLORS.white, borderRadius: 14, border: `1px dashed ${COLORS.border}`,
               padding: "32px 24px", textAlign: "center", marginBottom: 16,
             }}>
-              <p style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText, margin: "0 0 6px" }}>
+              <p style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText, margin: "0 auto 6px" }}>
                 No tasks for this week yet
               </p>
-              <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
+              <p style={{ fontSize: 13, color: COLORS.lightText, margin: "0 auto" }}>
                 Expand a time block below and add tasks to set up {stu?.name}'s week.
               </p>
             </div>
