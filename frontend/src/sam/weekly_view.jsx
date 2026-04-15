@@ -585,6 +585,27 @@ const WeeklyView = () => {
           </p>
         </div>
       </div>
+
+      {/* Confirm Week */}
+      <div style={{ padding: "0 24px 40px", display: "flex", justifyContent: "center" }}>
+        <button
+          onClick={() => navigate('/sam/preview')}
+          style={{
+            background: COLORS.teal,
+            color: COLORS.white,
+            border: "none",
+            borderRadius: 12,
+            padding: "14px 48px",
+            fontSize: 15,
+            fontWeight: 700,
+            cursor: "pointer",
+            fontFamily: "inherit",
+            letterSpacing: "0.3px",
+          }}
+        >
+          Confirm Week →
+        </button>
+      </div>
     </div>
   );
 };

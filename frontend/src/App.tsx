@@ -23,6 +23,7 @@ import Dashboard from './sam/dashboard'
 import WeeklyView from './sam/weekly_view'
 import RewardsConfig from './sam/rewards_config'
 import StuSelector from './sam/StuSelector'
+import PreviewPage from './sam/preview_page'
 import { RoutinesProvider } from './sam/RoutinesContext'
 import { Outlet } from 'react-router-dom'
 
@@ -120,6 +121,7 @@ function App() {
         <Route path="/sam/dashboard" element={<Dashboard />} />
         <Route path="/sam/weekly" element={<WeeklyView />} />
         <Route path="/sam/rewards" element={<RewardsConfig />} />
+        <Route path="/sam/preview" element={<PreviewPage />} />
       </Route>
     </Routes>
     </>

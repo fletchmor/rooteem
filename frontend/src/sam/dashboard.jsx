@@ -1144,6 +1144,27 @@ const Dashboard = () => {
           })}
         </div>
 
+        {/* Confirm Week */}
+        <div style={{ padding: "0 32px 16px", display: "flex", justifyContent: "center" }}>
+          <button
+            onClick={() => navigate('/sam/preview')}
+            style={{
+              background: COLORS.teal,
+              color: COLORS.white,
+              border: "none",
+              borderRadius: 12,
+              padding: "14px 48px",
+              fontSize: 15,
+              fontWeight: 700,
+              cursor: "pointer",
+              fontFamily: "inherit",
+              letterSpacing: "0.3px",
+            }}
+          >
+            Confirm Week →
+          </button>
+        </div>
+
         {/* Saia tip footer */}
         <div style={{ padding: "0 32px 32px" }}>
           <div style={{ background: COLORS.goldLight, borderRadius: 14, padding: "16px 20px", display: "flex", alignItems: "flex-start", gap: 14, border: `1px solid ${COLORS.gold}` }}>
