@@ -20,6 +20,7 @@ router.get('/stus/:stuId/tasks', async (req: Request, res: Response) => {
   const where: any = { stuId: stu.id }
   if (req.query.day) where.day = req.query.day
   if (req.query.block) where.block = req.query.block
+  if (req.query.weekStart) where.weekStart = req.query.weekStart
 
   const tasks = await prisma.task.findMany({
     where,
@@ -33,13 +34,17 @@ router.post('/stus/:stuId/tasks', async (req: Request, res: Response) => {
   const stu = await getStu(req.params.stuId, req.userId!)
   if (!stu) { res.status(404).json({ message: 'Stu not found' }); return }
 
-  const { day, block, name, allTeem, order, subtasks } = req.body
-  if (!day || !block || !name) {
-    res.status(400).json({ message: 'day, block, and name are required' })
+  const { day, block, weekStart, name, allTeem, order, subtasks } = req.body
+  if (!day || !block || !weekStart || !name) {
+    res.status(400).json({ message: 'day, block, weekStart, and name are required' })
     return
   }
   if (!VALID_DAYS.includes(day) || !VALID_BLOCKS.includes(block)) {
     res.status(400).json({ message: 'invalid day or block' })
+    return
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+    res.status(400).json({ message: 'weekStart must be YYYY-MM-DD' })
     return
   }
 
@@ -48,6 +53,7 @@ router.post('/stus/:stuId/tasks', async (req: Request, res: Response) => {
       stuId: stu.id,
       day,
       block,
+      weekStart,
       name,
       allTeem: allTeem ?? false,
       order: order ?? 0,
@@ -67,7 +73,7 @@ router.put('/tasks/:taskId', async (req: Request, res: Response) => {
     res.status(404).json({ message: 'Task not found' }); return
   }
 
-  const { name, allTeem, order, subtasks, day, block } = req.body
+  const { name, allTeem, order, subtasks, day, block, weekStart } = req.body
   const updated = await prisma.task.update({
     where: { id: task.id },
     data: {
@@ -77,6 +83,7 @@ router.put('/tasks/:taskId', async (req: Request, res: Response) => {
       subtasks: subtasks ?? task.subtasks,
       day: day ?? task.day,
       block: block ?? task.block,
+      weekStart: weekStart ?? task.weekStart,
     },
   })
   res.json({ task: updated })

@@ -38,8 +38,14 @@ export const api = {
     request<{ message: string }>(`/api/stus/${stuId}`, { method: 'DELETE' }),
 
   // Tasks
-  getTasks: (stuId: string, params?: { day?: string; block?: string }) => {
-    const qs = params ? '?' + new URLSearchParams(params as any).toString() : ''
+  getTasks: (stuId: string, params?: { day?: string; block?: string; weekStart?: string }) => {
+    const qs = params
+      ? '?' + new URLSearchParams(
+          Object.fromEntries(
+            Object.entries(params).filter(([, v]) => v !== undefined)
+          ) as Record<string, string>
+        ).toString()
+      : ''
     return request<{ tasks: Task[] }>(`/api/stus/${stuId}/tasks${qs}`)
   },
   createTask: (stuId: string, data: Omit<Task, 'id' | 'stuId' | 'createdAt' | 'updatedAt'>) =>
@@ -81,6 +87,7 @@ export interface Task {
   stuId: string
   day: string
   block: string
+  weekStart: string
   name: string
   allTeem: boolean
   order: number

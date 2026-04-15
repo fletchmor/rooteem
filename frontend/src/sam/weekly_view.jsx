@@ -5,7 +5,8 @@ import { COLORS, DAYS, DAYS_FULL, BLOCK_META, getDifficultySummary, getTaskMinut
 
 const WeeklyView = () => {
   const navigate = useNavigate();
-  const { weekRoutines, setWeekRoutines } = useRoutines();
+  const { weekRoutines, setWeekRoutines, activeWeekStart, stus, activeStu } = useRoutines();
+  const stuName = stus[activeStu]?.name ?? "Stu";
   const todayIndex = getTodayIndex();
   const [activeBlock, setActiveBlock] = useState("morning"); // which time block row to show
   const [viewMode, setViewMode] = useState("block"); // "block" = one block at a time, "overview" = all blocks condensed
@@ -112,7 +113,7 @@ const WeeklyView = () => {
                 <img src="/weeklyview.png" alt="Weekly View" style={{ width: 24, height: 24, objectFit: "contain", mixBlendMode: "multiply" }} /> Weekly View
               </h1>
               <p style={{ fontSize: 13, color: COLORS.lightText, margin: "2px 0 0" }}>
-                Maya's routine at a glance &middot; Week of {(() => { const mon = new Date(); mon.setDate(mon.getDate() - getTodayIndex()); return mon.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); })()}
+                {stuName}'s routine at a glance &middot; Week of {new Date(activeWeekStart + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
             </div>
           </div>

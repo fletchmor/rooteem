@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useRoutines, getTodayIndex } from "./RoutinesContext";
+import { useRoutines, getTodayIndex, getWeekStart } from "./RoutinesContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
 
@@ -14,6 +14,10 @@ const Dashboard = () => {
     : getTodayIndex();
   const rawBlock = searchParams.get('block');
   const expandedBlock = rawBlock === 'none' ? null : ((rawBlock && rawBlock in BLOCK_META) ? rawBlock : 'morning');
+  const rawWeek = searchParams.get('week');
+  const activeWeekStartParam = (rawWeek && /^\d{4}-\d{2}-\d{2}$/.test(rawWeek))
+    ? rawWeek
+    : getWeekStart();
   const [editingTask, setEditingTask] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
 
@@ -30,12 +34,12 @@ const Dashboard = () => {
   const [selectedForCopy, setSelectedForCopy] = useState(new Set());
   const [copyDestDays, setCopyDestDays] = useState(new Set([0]));
   const [copyDestBlock, setCopyDestBlock] = useState(null);
-  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading } = useRoutines();
+  const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading, activeWeekStart, setActiveWeekStart } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
   const selectedDate = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() + (selectedDay - getTodayIndex()));
+    const d = new Date(activeWeekStartParam + 'T00:00:00');
+    d.setDate(d.getDate() + selectedDay);
     return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   })();
 
@@ -198,7 +202,15 @@ const Dashboard = () => {
     return () => controller.abort();
   }, [fetchSaiaTip]);
 
+  useEffect(() => {
+    setActiveWeekStart(activeWeekStartParam);
+  }, [activeWeekStartParam, setActiveWeekStart]);
+
   const todayBlocks = Object.entries(routines);
+  const isWeekEmpty = Object.values(weekRoutines).length === 0 ||
+    Object.values(weekRoutines).every(day =>
+      Object.values(day).every(tasks => tasks.length === 0)
+    );
   const totalTasks = todayBlocks.reduce((sum, [, block]) => sum + block.tasks.length, 0);
   const completedTasks = todayBlocks.reduce((sum, [, block]) =>
     sum + block.tasks.filter(t => t.completed === t.total).length, 0
@@ -224,6 +236,22 @@ const Dashboard = () => {
       return s + t.subtasks.filter(st => st.d === "teem").length;
     }, 0), 0
   );
+
+  const goToPrevWeek = () => {
+    const d = new Date(activeWeekStartParam + 'T00:00:00');
+    d.setDate(d.getDate() - 7);
+    const newWeek = d.toISOString().slice(0, 10);
+    setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('week', newWeek); return n; });
+  };
+
+  const goToNextWeek = () => {
+    const d = new Date(activeWeekStartParam + 'T00:00:00');
+    d.setDate(d.getDate() + 7);
+    const newWeek = d.toISOString().slice(0, 10);
+    setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('week', newWeek); return n; });
+  };
+
+  const isCurrentWeek = activeWeekStartParam === getWeekStart();
 
   if (loading) return (
     <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Figtree, system-ui, sans-serif", background: COLORS.offWhite }}>
@@ -419,12 +447,44 @@ const Dashboard = () => {
       <div style={{ flex: 1, overflow: "auto" }}>
         {/* Top bar */}
         <div style={{ background: COLORS.white, padding: "16px 32px", borderBottom: `1px solid ${COLORS.border}` }}>
-          <h1 style={{ fontSize: 22, color: COLORS.darkText, fontWeight: 700, margin: "0 0 2px" }}>
-            {stu.name}'s Routine
-          </h1>
-          <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
-            {selectedDate}
-          </p>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div>
+              <h1 style={{ fontSize: 22, color: COLORS.darkText, fontWeight: 700, margin: "0 0 2px" }}>
+                {stu.name}'s Routine
+              </h1>
+              <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
+                {selectedDate}
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <button
+                onClick={goToPrevWeek}
+                style={{
+                  background: COLORS.offWhite, border: `1px solid ${COLORS.border}`,
+                  borderRadius: 8, width: 32, height: 32, cursor: "pointer",
+                  fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center",
+                  fontFamily: "inherit",
+                }}
+              >‹</button>
+              <div style={{ textAlign: "center", minWidth: 120 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.darkText }}>
+                  Week of {new Date(activeWeekStartParam + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                </div>
+                {isCurrentWeek && (
+                  <div style={{ fontSize: 10, color: COLORS.teal, fontWeight: 600 }}>This week</div>
+                )}
+              </div>
+              <button
+                onClick={goToNextWeek}
+                style={{
+                  background: COLORS.offWhite, border: `1px solid ${COLORS.border}`,
+                  borderRadius: 8, width: 32, height: 32, cursor: "pointer",
+                  fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center",
+                  fontFamily: "inherit",
+                }}
+              >›</button>
+            </div>
+          </div>
         </div>
 
         {/* Progress banner */}
@@ -477,8 +537,8 @@ const Dashboard = () => {
           {/* Day selector */}
           <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 12, display: "flex", gap: 6 }}>
             {DAYS_SHORT.map((day, i) => {
-              const dayDate = new Date();
-              dayDate.setDate(dayDate.getDate() + (i - getTodayIndex()));
+              const dayDate = new Date(activeWeekStartParam + 'T00:00:00');
+              dayDate.setDate(dayDate.getDate() + i);
               const dateNum = dayDate.getDate();
               return (
                 <button
@@ -509,6 +569,19 @@ const Dashboard = () => {
 
         {/* Time blocks */}
         <div style={{ padding: "20px 32px 32px" }}>
+          {isWeekEmpty && (
+            <div style={{
+              background: COLORS.white, borderRadius: 14, border: `1px dashed ${COLORS.border}`,
+              padding: "32px 24px", textAlign: "center", marginBottom: 16,
+            }}>
+              <p style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText, margin: "0 0 6px" }}>
+                No tasks for this week yet
+              </p>
+              <p style={{ fontSize: 13, color: COLORS.lightText, margin: 0 }}>
+                Expand a time block below and add tasks to set up {stu?.name}'s week.
+              </p>
+            </div>
+          )}
           {todayBlocks.map(([blockId, block]) => {
             const isExpanded = expandedBlock === blockId;
             const blockCompleted = block.tasks.filter(t => t.completed === t.total).length;

@@ -35,6 +35,7 @@ model Task {
   stu         Stu              @relation(fields: [stuId], references: [id], onDelete: Cascade)
   day         String
   block       String
+  weekStart   String
   name        String
   allTeem     Boolean          @default(false)
   order       Int              @default(0)

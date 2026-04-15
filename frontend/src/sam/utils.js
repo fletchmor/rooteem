@@ -29,6 +29,16 @@ export const BLOCK_META = {
 // Returns today's index into DAYS (0=Mon … 6=Sun), using the user's local timezone
 export const getTodayIndex = () => (new Date().getDay() + 6) % 7;
 
+// Returns the ISO date string (YYYY-MM-DD) of the Monday of the week containing `date`.
+// Defaults to the current week.
+export const getWeekStart = (date = new Date()) => {
+  const d = new Date(date);
+  const diff = (d.getDay() + 6) % 7; // days since Monday (Sun=0→6, Mon=1→0, ...)
+  d.setDate(d.getDate() - diff);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 // Returns { solo, teem, allTeem } subtask counts for a task
 export const getDifficultySummary = (task) => {
   if (task.allTeem) return { solo: 0, teem: task.subtasks.length, allTeem: true };
