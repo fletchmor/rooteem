@@ -29,7 +29,6 @@ const Dashboard = () => {
   const [samName, setSamName] = useState("Sam");
   const [editingSamName, setEditingSamName] = useState(false);
   const [samNameInput, setSamNameInput] = useState("Sam");
-  const [showSettings, setShowSettings] = useState(false);
   const [copyModeBlock, setCopyModeBlock] = useState(null);
   const [selectedForCopy, setSelectedForCopy] = useState(new Set());
   const [copyDestDays, setCopyDestDays] = useState(new Set([0]));
@@ -399,47 +398,7 @@ const Dashboard = () => {
               )}
               <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 11 }}>Setup Admin Manager</div>
             </div>
-
-            {/* Settings gear */}
-            <div
-              onClick={() => setShowSettings(!showSettings)}
-              style={{
-                width: 28, height: 28, borderRadius: 8, cursor: "pointer",
-                background: showSettings ? "rgba(255,255,255,0.15)" : "transparent",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 16, color: "rgba(255,255,255,0.6)"
-              }}
-              title="Settings"
-            >{"\u2699\uFE0F"}</div>
           </div>
-
-          {/* Settings dropdown */}
-          {showSettings && (
-            <div style={{
-              marginTop: 10, background: "rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 12px"
-            }}>
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 8 }}>Settings</div>
-              {[
-                { icon: "\u{1F464}", label: "Edit Profile" },
-                { icon: "\u{1F514}", label: "Notifications" },
-                { icon: "\u{1F3A8}", label: "Appearance" },
-                { icon: "\u{1F512}", label: "Privacy" },
-                { icon: "\u2753", label: "Help & Support" },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 8, padding: "8px 8px",
-                    borderRadius: 8, cursor: "pointer", color: "rgba(255,255,255,0.7)",
-                    fontSize: 13, marginBottom: 2,
-                  }}
-                >
-                  <span style={{ fontSize: 14 }}>{item.icon}</span>
-                  {item.label}
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
