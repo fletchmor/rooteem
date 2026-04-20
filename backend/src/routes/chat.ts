@@ -51,6 +51,7 @@ router.post('/saia/tip', async (req: Request, res: Response) => {
 
     res.write('data: [DONE]\n\n')
   } catch (err: any) {
+    console.error('Saia tip error:', err.message)
     res.write(`data: ${JSON.stringify({ error: err.message })}\n\n`)
   } finally {
     res.end()
