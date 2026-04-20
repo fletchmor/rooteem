@@ -183,8 +183,9 @@ const Dashboard = () => {
           if (!line.startsWith("data: ")) continue;
           const payload = line.slice(6);
           if (payload === "[DONE]") { setSaiaTipLoading(false); return; }
-          const { text } = JSON.parse(payload);
-          if (text) setSaiaTip(prev => prev + text);
+          const parsed = JSON.parse(payload);
+          if (parsed.error) { setSaiaTip("Unable to load tip right now."); setSaiaTipLoading(false); return; }
+          if (parsed.text) setSaiaTip(prev => prev + parsed.text);
         }
         read();
       });
