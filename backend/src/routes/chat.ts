@@ -28,6 +28,7 @@ router.post('/saia/tip', async (req: Request, res: Response) => {
 
   const userMessage = `Here is ${stuName}'s current daily routine:\n\n${routineSummary}\n\nGive Sam one specific scheduling tip based on this routine.`
 
+  console.log('Saia tip: key present?', !!process.env.ANTHROPIC_API_KEY)
   res.setHeader('Content-Type', 'text/event-stream')
   res.setHeader('Cache-Control', 'no-cache')
   res.setHeader('Connection', 'keep-alive')
@@ -41,6 +42,7 @@ router.post('/saia/tip', async (req: Request, res: Response) => {
     })
 
     for await (const event of stream) {
+      console.log('Saia stream event:', event.type)
       if (
         event.type === 'content_block_delta' &&
         event.delta.type === 'text_delta'
