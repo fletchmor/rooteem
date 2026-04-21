@@ -317,7 +317,7 @@ const WeeklyView = () => {
                 <div>
                   <h3 style={{ fontSize: 18, fontWeight: 700, color: COLORS.darkText, margin: 0 }}>{task.name}</h3>
                   <p style={{ fontSize: 12, color: COLORS.lightText, margin: "2px 0 0" }}>
-                    {DAYS_FULL[DAYS.indexOf(detailPopup.day)]} &middot; {detailPopup.block === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : BLOCK_META[detailPopup.block].icon} {BLOCK_META[detailPopup.block].label} &middot; {totalMin} min
+                    {DAYS_FULL[DAYS.indexOf(detailPopup.day)]} &middot; {detailPopup.block === "morning" ? <img src="/Larger-sun.png" alt="Morning" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : detailPopup.block === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : BLOCK_META[detailPopup.block].icon} {BLOCK_META[detailPopup.block].label} &middot; {totalMin} min
                   </p>
                 </div>
                 <button onClick={() => setDetailPopup(null)} style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: COLORS.warmGray }}>{"\u2715"}</button>
@@ -390,7 +390,7 @@ const WeeklyView = () => {
                     background: COLORS.white, borderRadius: tasks.length > 0 ? "14px 14px 0 0" : 14,
                     border: `1px solid ${COLORS.border}`,
                   }}>
-                    {blockId === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
+                    {blockId === "morning" ? <img src="/Larger-sun.png" alt="Morning" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
                       : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
                       : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />
                       : <img src="/moon.png" alt="Nighttime" style={{ width: 20, height: 20, objectFit: "contain", mixBlendMode: "multiply" }} />}
@@ -505,7 +505,7 @@ const WeeklyView = () => {
                             fontSize: 10, fontWeight: 600, color: COLORS.lightText,
                             textTransform: "uppercase", letterSpacing: "0.3px"
                           }}>
-                            {blockId === "morning" ? <img src="/sun.png" alt="Morning" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : <span style={{ fontSize: 12 }}>{meta.icon}</span>} {meta.label}
+                            {blockId === "morning" ? <img src="/Larger-sun.png" alt="Morning" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "midday" ? <img src="/midday.png" alt="Midday" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "evening" ? <img src="/evening.png" alt="Evening" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : blockId === "night" ? <img src="/moon.png" alt="Nighttime" style={{ width: 12, height: 12, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : <span style={{ fontSize: 12 }}>{meta.icon}</span>} {meta.label}
                             <span style={{ marginLeft: "auto", fontWeight: 400 }}>{blockMin}m</span>
                           </div>
 

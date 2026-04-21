@@ -13,7 +13,7 @@ const BLOCK_LABELS = {
 };
 
 const ICONS = {
-  morning: "/sun.png",
+  morning: "/Larger-sun.png",
   midday: "/midday.png",
   evening: "/evening.png",
   night: "/moon.png",

@@ -567,7 +567,7 @@ const Dashboard = () => {
                   }}
                 >
                   {blockId === "morning"
-                    ? <img src="/sun.png" alt="Morning" className="morning-icon" style={{ width: 28, height: 28, objectFit: "contain", transition: "opacity 0.15s", mixBlendMode: "multiply" }} />
+                    ? <img src="/Larger-sun.png" alt="Morning" className="morning-icon" style={{ width: 28, height: 28, objectFit: "contain", transition: "opacity 0.15s", mixBlendMode: "multiply" }} />
                     : blockId === "midday"
                     ? <img src="/midday.png" alt="Midday" style={{ width: 28, height: 28, objectFit: "contain", mixBlendMode: "multiply" }} />
                     : blockId === "evening"
@@ -1063,7 +1063,7 @@ const Dashboard = () => {
                                 transition: "background 0.15s, color 0.15s",
                               }}
                             >
-                              {bId === "morning" ? <img src="/sun.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "midday" ? <img src="/midday.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "evening" ? <img src="/evening.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "night" ? <img src="/moon.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bMeta.icon} {bMeta.label}
+                              {bId === "morning" ? <img src="/Larger-sun.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "midday" ? <img src="/midday.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "evening" ? <img src="/evening.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bId === "night" ? <img src="/moon.png" alt="" style={{ width: 14, height: 14, objectFit: "contain", verticalAlign: "middle", mixBlendMode: "multiply" }} /> : bMeta.icon} {bMeta.label}
                             </button>
                           ))}
                         </div>
