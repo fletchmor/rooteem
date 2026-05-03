@@ -37,6 +37,7 @@ model Task {
   block       String
   weekStart   String
   name        String
+  startTime   String?
   allTeem     Boolean          @default(false)
   order       Int              @default(0)
   subtasks    Json

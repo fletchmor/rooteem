@@ -34,7 +34,7 @@ router.post('/stus/:stuId/tasks', async (req: Request, res: Response) => {
   const stu = await getStu(req.params.stuId, req.userId!)
   if (!stu) { res.status(404).json({ message: 'Stu not found' }); return }
 
-  const { day, block, weekStart, name, allTeem, order, subtasks } = req.body
+  const { day, block, weekStart, name, startTime, allTeem, order, subtasks } = req.body
   if (!day || !block || !weekStart || !name) {
     res.status(400).json({ message: 'day, block, weekStart, and name are required' })
     return
@@ -55,6 +55,7 @@ router.post('/stus/:stuId/tasks', async (req: Request, res: Response) => {
       block,
       weekStart,
       name,
+      startTime: startTime ?? null,
       allTeem: allTeem ?? false,
       order: order ?? 0,
       subtasks: subtasks ?? [],
@@ -73,11 +74,12 @@ router.put('/tasks/:taskId', async (req: Request, res: Response) => {
     res.status(404).json({ message: 'Task not found' }); return
   }
 
-  const { name, allTeem, order, subtasks, day, block, weekStart } = req.body
+  const { name, startTime, allTeem, order, subtasks, day, block, weekStart } = req.body
   const updated = await prisma.task.update({
     where: { id: task.id },
     data: {
       name: name ?? task.name,
+      startTime: startTime !== undefined ? (startTime || null) : task.startTime,
       allTeem: allTeem ?? task.allTeem,
       order: order ?? task.order,
       subtasks: subtasks ?? task.subtasks,

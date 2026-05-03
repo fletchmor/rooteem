@@ -3,6 +3,31 @@ import { useRoutines, getTodayIndex, getWeekStart } from "./RoutinesContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
 
+const BLOCK_TIME_RANGES = {
+  morning: { start: [7, 0],  end: [15, 15] },
+  midday:  { start: [15, 30], end: [17, 45] },
+  evening: { start: [18, 0], end: [19, 45] },
+  night:   { start: [20, 0], end: [21, 45] },
+};
+
+const generateTimeOptions = (blockId) => {
+  const range = BLOCK_TIME_RANGES[blockId];
+  if (!range) return [];
+  const options = [];
+  let [h, m] = range.start;
+  const [endH, endM] = range.end;
+  while (h < endH || (h === endH && m <= endM)) {
+    const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    const ampm = h >= 12 ? "PM" : "AM";
+    const displayH = h % 12 || 12;
+    const label = `${String(displayH).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+    options.push({ value, label });
+    m += 15;
+    if (m >= 60) { m = 0; h++; }
+  }
+  return options;
+};
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const [saiaTip, setSaiaTip] = useState("");
@@ -49,11 +74,14 @@ const Dashboard = () => {
         blockId,
         {
           ...meta,
-          tasks: (dayData[blockId] || []).map(task => ({
-            ...task,
-            completed: 0,
-            total: task.subtasks.length,
-          })),
+          tasks: (dayData[blockId] || [])
+            .map(task => ({ ...task, completed: 0, total: task.subtasks.length }))
+            .sort((a, b) => {
+              if (!a.startTime && !b.startTime) return 0;
+              if (!a.startTime) return 1;
+              if (!b.startTime) return -1;
+              return a.startTime.localeCompare(b.startTime);
+            }),
         },
       ])
     );
@@ -64,12 +92,12 @@ const Dashboard = () => {
     const newTask = {
       name: `New task ${newIdx + 1}`,
       allTeem: false,
-      subtasks: [{n:"Step 1",m:5,d:"solo"}],
+      subtasks: [],
     };
     const task = await createTask(dayKey, blockId, newTask);
     if (task) {
-      setEditingTask(`${blockId}-${newIdx}`);
-      setEditDraft({ name: task.name, subtasks: task.subtasks.map(s => ({ ...s })) });
+      setEditingTask(`${blockId}-${task.id}`);
+      setEditDraft({ name: task.name, startTime: task.startTime || "", subtasks: task.subtasks.map(s => ({ ...s })) });
       setSubtaskLimitWarning(false);
       setQuickEditSubtask(null);
     }
@@ -95,13 +123,14 @@ const Dashboard = () => {
     setTaskLimitWarning(null);
   };
 
-  const updateTask = (blockId, tIdx, draft, taskId) => {
+  const updateTask = (blockId, _tIdx, draft, taskId) => {
     setWeekRoutines(prev => {
-      const block = [...(prev[dayKey]?.[blockId] || [])];
-      block[tIdx] = { ...block[tIdx], name: draft.name, subtasks: draft.subtasks };
+      const block = (prev[dayKey]?.[blockId] || []).map(t =>
+        t.id === taskId ? { ...t, name: draft.name, startTime: draft.startTime || null, subtasks: draft.subtasks } : t
+      );
       return { ...prev, [dayKey]: { ...prev[dayKey], [blockId]: block } };
     });
-    apiUpdateTask(taskId, { name: draft.name, subtasks: draft.subtasks });
+    apiUpdateTask(taskId, { name: draft.name, startTime: draft.startTime || null, subtasks: draft.subtasks });
     setEditingTask(null);
     setEditDraft(null);
   };
@@ -596,7 +625,7 @@ const Dashboard = () => {
                     padding: "8px 12px 12px"
                   }}>
                     {block.tasks.map((task, tIdx) => {
-                      const isEditing = editingTask === `${blockId}-${tIdx}`;
+                      const isEditing = editingTask === `${blockId}-${task.id}`;
                       const diffSummary = getDifficultySummary(task);
                       return (
                         <div
@@ -636,17 +665,47 @@ const Dashboard = () => {
                             {isEditing && editDraft ? (
                               /* ── Edit mode ── */
                               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                                {/* Task name */}
-                                <input
-                                  value={editDraft.name}
-                                  onChange={e => setEditDraft(d => ({ ...d, name: e.target.value }))}
-                                  style={{
-                                    fontSize: 15, fontWeight: 600, fontFamily: "inherit",
-                                    border: `1px solid ${COLORS.teal}`, borderRadius: 8,
-                                    padding: "6px 10px", outline: "none", color: COLORS.darkText,
-                                    width: "100%", boxSizing: "border-box",
-                                  }}
-                                />
+                                {/* Task name + time */}
+                                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                                  <input
+                                    value={editDraft.name}
+                                    onChange={e => setEditDraft(d => ({ ...d, name: e.target.value }))}
+                                    style={{
+                                      flex: 1, fontSize: 15, fontWeight: 600, fontFamily: "inherit",
+                                      border: `1px solid ${COLORS.teal}`, borderRadius: 8,
+                                      padding: "6px 10px", outline: "none", color: COLORS.darkText,
+                                      boxSizing: "border-box",
+                                    }}
+                                  />
+                                  {(() => {
+                                    const usedTimes = new Set(
+                                      block.tasks
+                                        .filter(t => t.id !== task.id)
+                                        .map(t => t.startTime)
+                                        .filter(Boolean)
+                                    );
+                                    const options = generateTimeOptions(blockId).filter(
+                                      o => !usedTimes.has(o.value)
+                                    );
+                                    return (
+                                      <select
+                                        value={editDraft.startTime || ""}
+                                        onChange={e => setEditDraft(d => ({ ...d, startTime: e.target.value }))}
+                                        style={{
+                                          fontSize: 13, fontFamily: "inherit",
+                                          border: `1px solid ${COLORS.border}`, borderRadius: 8,
+                                          padding: "6px 8px", outline: "none", color: editDraft.startTime ? COLORS.darkText : COLORS.lightText,
+                                          background: COLORS.white, cursor: "pointer", flexShrink: 0,
+                                        }}
+                                      >
+                                        <option value="">No time</option>
+                                        {options.map(o => (
+                                          <option key={o.value} value={o.value}>{o.label}</option>
+                                        ))}
+                                      </select>
+                                    );
+                                  })()}
+                                </div>
                                 {/* Subtasks */}
                                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                                   {editDraft.subtasks.map((st, sIdx) => (
@@ -759,42 +818,65 @@ const Dashboard = () => {
                               /* ── View mode ── */
                               <>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                                  {task.startTime && (
+                                    <span style={{
+                                      fontSize: 11, fontWeight: 600, color: COLORS.teal,
+                                      background: COLORS.tealPale, borderRadius: 6,
+                                      padding: "2px 7px", flexShrink: 0,
+                                    }}>
+                                      {(() => {
+                                        const [h, m] = task.startTime.split(":").map(Number);
+                                        const ampm = h >= 12 ? "PM" : "AM";
+                                        return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${ampm}`;
+                                      })()}
+                                    </span>
+                                  )}
                                   <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText }}>
                                     {task.name}
                                   </span>
-                                  {diffSummary.allTeem ? (
-                                    <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b", display: "inline-flex", alignItems: "center", gap: 3 }}>
-                                      {"\u{1F91D}"} Teem effort (all)
-                                    </span>
-                                  ) : diffSummary.teem === 0 ? (
-                                    <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>
-                                      Flying solo
-                                    </span>
-                                  ) : diffSummary.solo === 0 ? (
-                                    <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>
-                                      Teem effort
-                                    </span>
-                                  ) : (
-                                    <>
-                                      <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diffSummary.solo} solo</span>
-                                      <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diffSummary.teem} teem</span>
-                                    </>
+                                  {task.subtasks.length > 0 && (
+                                    diffSummary.allTeem ? (
+                                      <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b", display: "inline-flex", alignItems: "center", gap: 3 }}>
+                                        {"\u{1F91D}"} Teem effort (all)
+                                      </span>
+                                    ) : diffSummary.teem === 0 ? (
+                                      <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>
+                                        Flying solo
+                                      </span>
+                                    ) : diffSummary.solo === 0 ? (
+                                      <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>
+                                        Teem effort
+                                      </span>
+                                    ) : (
+                                      <>
+                                        <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diffSummary.solo} solo</span>
+                                        <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diffSummary.teem} teem</span>
+                                      </>
+                                    )
                                   )}
                                 </div>
-                                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                  <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border, overflow: "hidden" }}>
-                                    <div style={{ height: "100%", borderRadius: 3, width: `${(task.completed / task.total) * 100}%`, background: COLORS.teal, transition: "width 0.3s" }} />
+                                {task.subtasks.length > 0 ? (
+                                  <>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                      <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border, overflow: "hidden" }}>
+                                        <div style={{ height: "100%", borderRadius: 3, width: `${(task.completed / task.total) * 100}%`, background: COLORS.teal, transition: "width 0.3s" }} />
+                                      </div>
+                                      <span style={{ fontSize: 12, color: COLORS.lightText, fontWeight: 500, whiteSpace: "nowrap" }}>{task.completed}/{task.total}</span>
+                                    </div>
+                                    <div style={{ fontSize: 11, color: COLORS.lightText, marginTop: 4 }}>
+                                      {"\u23F1\uFE0F"} {getTaskMinutes(task)} min total
+                                    </div>
+                                  </>
+                                ) : (
+                                  <div style={{ fontSize: 11, color: COLORS.warmGray, marginTop: 2, fontStyle: "italic" }}>
+                                    No steps — click edit to add some
                                   </div>
-                                  <span style={{ fontSize: 12, color: COLORS.lightText, fontWeight: 500, whiteSpace: "nowrap" }}>{task.completed}/{task.total}</span>
-                                </div>
-                                <div style={{ fontSize: 11, color: COLORS.lightText, marginTop: 4 }}>
-                                  {"\u23F1\uFE0F"} {getTaskMinutes(task)} min total
-                                </div>
-                                <div style={{ marginTop: 6 }}>
+                                )}
+                                {task.subtasks.length > 0 && <div style={{ marginTop: 6 }}>
                                   <div style={{ fontSize: 10, color: COLORS.teal, textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.5px", marginBottom: 4 }}>Steps:</div>
                                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                                     {task.subtasks.map((st, sIdx) => {
-                                      const isQuickEditing = quickEditSubtask && quickEditSubtask.blockId === blockId && quickEditSubtask.tIdx === tIdx && quickEditSubtask.sIdx === sIdx;
+                                      const isQuickEditing = quickEditSubtask && quickEditSubtask.blockId === blockId && quickEditSubtask.taskId === task.id && quickEditSubtask.sIdx === sIdx;
                                       if (isQuickEditing) {
                                         return (
                                           <div key={sIdx} style={{ background: COLORS.white, border: `1.5px solid ${COLORS.teal}`, borderRadius: 7, padding: "6px 8px" }}>
@@ -825,8 +907,8 @@ const Dashboard = () => {
                                                     ...prev,
                                                     [dayKey]: {
                                                       ...prev[dayKey],
-                                                      [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
-                                                        ti !== quickEditSubtask.tIdx ? t : {
+                                                      [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map(t =>
+                                                        t.id !== quickEditSubtask.taskId ? t : {
                                                           ...t,
                                                           subtasks: t.subtasks.map((s, si) =>
                                                             si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
@@ -856,8 +938,8 @@ const Dashboard = () => {
                                                 ...prev,
                                                 [dayKey]: {
                                                   ...prev[dayKey],
-                                                  [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map((t, ti) =>
-                                                    ti !== quickEditSubtask.tIdx ? t : {
+                                                  [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map(t =>
+                                                    t.id !== quickEditSubtask.taskId ? t : {
                                                       ...t,
                                                       subtasks: t.subtasks.map((s, si) =>
                                                         si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
@@ -867,7 +949,7 @@ const Dashboard = () => {
                                                 },
                                               }));
                                             }
-                                            setQuickEditSubtask({ blockId, tIdx, sIdx, name: st.n, minutes: st.m });
+                                            setQuickEditSubtask({ blockId, taskId: task.id, sIdx, name: st.n, minutes: st.m });
                                           }}
                                           onMouseEnter={e => {
                                             e.currentTarget.style.borderColor = COLORS.teal;
@@ -887,7 +969,7 @@ const Dashboard = () => {
                                       );
                                     })}
                                   </div>
-                                </div>
+                                </div>}
                               </>
                             )}
                           </div>
@@ -914,8 +996,8 @@ const Dashboard = () => {
                             ) : copyModeBlock !== blockId ? (
                               <button
                                 onClick={() => {
-                                  setEditingTask(`${blockId}-${tIdx}`);
-                                  setEditDraft({ name: task.name, subtasks: task.subtasks.map(s => ({ ...s })) });
+                                  setEditingTask(`${blockId}-${task.id}`);
+                                  setEditDraft({ name: task.name, startTime: task.startTime || "", subtasks: task.subtasks.map(s => ({ ...s })) });
                                   setSubtaskLimitWarning(false);
                                   setQuickEditSubtask(null);
                                 }}
