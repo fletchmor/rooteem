@@ -13,6 +13,13 @@ const BLOCK_LABELS = {
 };
 
 const ICONS = {
+  morning: "/morning-screen.png",
+  midday: "/afternoon-stu.png",
+  evening: "/evening-stu.png",
+  night: "/night-stu.png",
+};
+
+const TAB_ICONS = {
   morning: "/Larger-sun.png",
   midday: "/midday.png",
   evening: "/evening.png",
@@ -41,6 +48,56 @@ const getTimeOfDay = (hours) => {
   return "night";
 };
 
+const useTransparentIcons = (iconMap) => {
+  const [result, setResult] = useState({});
+  useEffect(() => {
+    const out = {};
+    let remaining = Object.keys(iconMap).length;
+    Object.entries(iconMap).forEach(([key, src]) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const w = canvas.width = img.naturalWidth;
+        const h = canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const d = imageData.data;
+        // Sample the top-left corner as the background reference color
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        const threshold = 22;
+        const isNearBg = (i) =>
+          Math.abs(d[i] - bgR) < threshold &&
+          Math.abs(d[i + 1] - bgG) < threshold &&
+          Math.abs(d[i + 2] - bgB) < threshold;
+        const visited = new Uint8Array(w * h);
+        const queue = [];
+        const enqueue = (x, y) => {
+          const p = y * w + x;
+          if (!visited[p] && isNearBg(p * 4)) { visited[p] = 1; queue.push(p); }
+        };
+        for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
+        for (let y = 1; y < h - 1; y++) { enqueue(0, y); enqueue(w - 1, y); }
+        let qi = 0;
+        while (qi < queue.length) {
+          const p = queue[qi++];
+          d[p * 4 + 3] = 0;
+          const x = p % w, y = Math.floor(p / w);
+          if (x > 0) enqueue(x - 1, y);
+          if (x < w - 1) enqueue(x + 1, y);
+          if (y > 0) enqueue(x, y - 1);
+          if (y < h - 1) enqueue(x, y + 1);
+        }
+        ctx.putImageData(imageData, 0, 0);
+        out[key] = canvas.toDataURL();
+        if (--remaining === 0) setResult({ ...out });
+      };
+      img.src = src;
+    });
+  }, []);
+  return result;
+};
+
 const CONFETTI_COLORS = ["#6E8E7F", "#fac36e", "#94c08e", "#e17055", "#74b9ff", "#fd79a8", "#a29bfe", "#00cec9"];
 
 const PreviewPage = () => {
@@ -50,6 +107,7 @@ const PreviewPage = () => {
   const [screen, setScreen] = useState("clock");
   const [activeBlock, setActiveBlock] = useState(() => getTimeOfDay(new Date().getHours()));
   const [confirmed, setConfirmed] = useState(false);
+  const transparentIcons = useTransparentIcons(ICONS);
   const [completedTasks, setCompletedTasks] = useState(new Set());
   const [particles, setParticles] = useState([]);
   const screenRef = useRef(null);
@@ -100,7 +158,7 @@ const PreviewPage = () => {
 
   const timeOfDay = getTimeOfDay(now.getHours());
   const greeting = GREETINGS[timeOfDay];
-  const icon = ICONS[timeOfDay];
+  const icon = transparentIcons[timeOfDay] || ICONS[timeOfDay];
 
   const rawHours = now.getHours();
   const displayHour = rawHours % 12 || 12;
@@ -183,7 +241,7 @@ const PreviewPage = () => {
           <div
             ref={screenRef}
             style={{
-              background: "#f0f0f0",
+              background: "#faf8f5",
               borderRadius: 6,
               height: 420,
               overflow: "hidden",
@@ -219,11 +277,11 @@ const PreviewPage = () => {
                       {todayFull}
                     </div>
                   </div>
-                  <img
-                    src={icon}
-                    alt={timeOfDay}
-                    style={{ width: 80, height: 80, objectFit: "contain", mixBlendMode: "multiply" }}
-                  />
+                  <img src={icon} alt={timeOfDay} style={{
+                    width: 110, height: 110, objectFit: "contain", flexShrink: 0,
+                    WebkitMaskImage: "radial-gradient(circle at center, black 30%, transparent 70%)",
+                    maskImage: "radial-gradient(circle at center, black 30%, transparent 70%)",
+                  }} />
                 </div>
 
                 {/* Center: huge time */}
@@ -261,7 +319,7 @@ const PreviewPage = () => {
                   onClick={() => setScreen("clock")}
                   style={{
                     width: "38%",
-                    background: "#e8e8e8",
+                    background: "#f0ece7",
                     padding: "20px 18px",
                     display: "flex",
                     flexDirection: "column",
@@ -272,11 +330,11 @@ const PreviewPage = () => {
                   }}
                 >
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
-                    <img
-                      src={icon}
-                      alt={timeOfDay}
-                      style={{ width: 68, height: 68, objectFit: "contain", mixBlendMode: "multiply" }}
-                    />
+                    <img src={icon} alt={timeOfDay} style={{
+                      width: 90, height: 90, objectFit: "contain", flexShrink: 0,
+                      WebkitMaskImage: "radial-gradient(circle at center, black 30%, transparent 70%)",
+                      maskImage: "radial-gradient(circle at center, black 30%, transparent 70%)",
+                    }} />
                     <div style={{ fontSize: 20, fontWeight: 600, color: "#1a1a1a" }}>{greeting}</div>
                     <div style={{ fontSize: 12, fontWeight: 600, color: "#555", letterSpacing: "0.8px" }}>
                       {todayFull}
@@ -301,7 +359,7 @@ const PreviewPage = () => {
                 {/* Right panel: task list */}
                 <div style={{
                   flex: 1,
-                  background: "#f0f0f0",
+                  background: "#faf8f5",
                   padding: "16px 18px",
                   overflow: "auto",
                   boxSizing: "border-box",
@@ -343,10 +401,11 @@ const PreviewPage = () => {
                         }}
                       >
                         <img
-                          src={ICONS[block]}
+                          src={TAB_ICONS[block]}
                           alt={block}
                           style={{
-                            width: 14, height: 14, objectFit: "contain",
+                            width: 14, height: 14,
+                            objectFit: "contain",
                             mixBlendMode: "multiply",
                             opacity: activeBlock === block ? 1 : 0.6,
                           }}
