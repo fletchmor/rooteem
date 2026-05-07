@@ -127,28 +127,33 @@ const PreviewPage = () => {
     });
 
     if (isCompleting) {
-      const sRect = screenRef.current?.getBoundingClientRect();
-      const cx = sRect ? sRect.left + sRect.width / 2 : window.innerWidth / 2;
-      const cy = sRect ? sRect.top + sRect.height / 2 : window.innerHeight / 2;
+      const el = screenRef.current;
+      const cx = el ? el.offsetWidth / 2 : 200;
+      const cy = el ? el.offsetHeight / 2 : 210;
 
       const newParticles = Array.from({ length: 40 }, (_, i) => {
         const angle = (i / 40) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-        const dist = 150 + Math.random() * 260;
+        const dist = 80 + Math.random() * 180;
         return {
           key: `${Date.now()}-${i}`,
           cx, cy,
           tx: Math.cos(angle) * dist,
           ty: Math.sin(angle) * dist,
+          drift: (Math.random() - 0.5) * 60,
+          fall: 250 + Math.random() * 280,
+          rot: (Math.random() < 0.5 ? 1 : -1) * (180 + Math.random() * 360),
+          rotMid: (Math.random() - 0.5) * 90,
           color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-          size: 5 + Math.random() * 3,
-          round: Math.random() > 0.5,
+          w: Math.random() > 0.7 ? 10 + Math.random() * 4 : 4 + Math.random() * 2,
+          h: Math.random() > 0.7 ? 4 + Math.random() * 2 : 14 + Math.random() * 8,
+          round: Math.random() > 0.88,
         };
       });
 
       setParticles(prev => [...prev, ...newParticles]);
       setTimeout(() => {
         setParticles(prev => prev.filter(p => !newParticles.some(np => np.key === p.key)));
-      }, 2300);
+      }, 3400);
     }
   };
 
@@ -180,35 +185,13 @@ const PreviewPage = () => {
       padding: "32px 24px",
     }}>
       <style>{`
-        @keyframes confetti-pop {
-          0%   { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-          100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity: 0; }
+        @keyframes confetti-burst-fall {
+          0%   { transform: translate(-50%, -50%) scale(1.2) rotate(0deg); opacity: 1; animation-timing-function: linear; }
+          8%   { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1) rotate(var(--rot-mid)); opacity: 1; animation-timing-function: ease-in; }
+          88%  { opacity: 1; }
+          100% { transform: translate(calc(-50% + var(--tx) + var(--drift)), calc(-50% + var(--ty) + var(--fall))) scale(0.8) rotate(var(--rot)); opacity: 0; }
         }
       `}</style>
-
-      {/* Full-screen confetti particles */}
-      {particles.map(p => (
-        <div
-          key={p.key}
-          style={{
-            position: "fixed",
-            left: p.cx,
-            top: p.cy,
-            width: p.size,
-            height: p.size,
-            borderRadius: p.round ? "50%" : "2px",
-            background: p.color,
-            "--tx": `${p.tx}px`,
-            "--ty": `${p.ty}px`,
-            animationName: "confetti-pop",
-            animationDuration: "2.2s",
-            animationTimingFunction: "cubic-bezier(0.05, 0.85, 0.2, 1)",
-            animationFillMode: "forwards",
-            pointerEvents: "none",
-            zIndex: 9999,
-          }}
-        />
-      ))}
       {/* Back link */}
       <a
         href="/sam/dashboard"
@@ -250,6 +233,33 @@ const PreviewPage = () => {
             }}
             onClick={screen === "clock" ? () => setScreen("tasks") : undefined}
           >
+            {/* Confetti — clipped to screen by parent overflow:hidden */}
+            {particles.map(p => (
+              <div
+                key={p.key}
+                style={{
+                  position: "absolute",
+                  left: p.cx,
+                  top: p.cy,
+                  width: p.w,
+                  height: p.h,
+                  borderRadius: p.round ? "50%" : "2px",
+                  background: p.color,
+                  "--tx": `${p.tx}px`,
+                  "--ty": `${p.ty}px`,
+                  "--drift": `${p.drift}px`,
+                  "--fall": `${p.fall}px`,
+                  "--rot": `${p.rot}deg`,
+                  "--rot-mid": `${p.rotMid}deg`,
+                  animationName: "confetti-burst-fall",
+                  animationDuration: "3s",
+                  animationFillMode: "forwards",
+                  pointerEvents: "none",
+                  zIndex: 10,
+                }}
+              />
+            ))}
+
             {screen === "clock" ? (
               /* ── SCREEN 1: LIVE CLOCK ── */
               <div style={{
