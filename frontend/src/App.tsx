@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { useEffect, useLayoutEffect } from 'react'
 import './App.css'
 import Navbar from './components/Navbar'
@@ -123,6 +123,7 @@ function App() {
         <Route path="/sam/rewards" element={<RewardsConfig />} />
         <Route path="/sam/preview" element={<PreviewPage />} />
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </>
   )
