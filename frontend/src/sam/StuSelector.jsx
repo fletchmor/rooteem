@@ -44,7 +44,13 @@ const StuSelector = () => {
     <div style={{ minHeight: "100vh", background: "#f5f7f5", fontFamily: "Figtree, system-ui, sans-serif" }}>
       {/* Top bar */}
       <div style={{ background: COLORS.white, borderBottom: `1px solid ${COLORS.border}`, padding: "14px 32px", display: "flex", alignItems: "center", gap: 10 }}>
-        <div onClick={() => navigate("/")} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+        <button
+          onClick={() => { localStorage.removeItem("rooteem_token"); navigate("/login"); }}
+          style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, color: COLORS.lightText, padding: 0, fontFamily: "inherit" }}
+        >
+          ← Back
+        </button>
+        <div onClick={() => navigate("/")} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", marginLeft: 16 }}>
           <img src="/Rooteem.png" alt="Rooteem" style={{ height: 32, width: "auto", mixBlendMode: "multiply" }} />
         </div>
         <span style={{ marginLeft: "auto", fontSize: 13, color: COLORS.lightText }}>Sam (You)</span>

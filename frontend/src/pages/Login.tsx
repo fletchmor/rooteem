@@ -35,7 +35,7 @@ export default function Login() {
           <img src="/Rooteem.png" alt="Rooteem" />
         </Link>
 
-        <button className="login-back" onClick={() => navigate(-1)}>← Back</button>
+        <button className="login-back" onClick={() => navigate('/')}>← Back</button>
 
         <h1>Welcome back</h1>
         <p className="login-sub">Sign in to your account</p>
