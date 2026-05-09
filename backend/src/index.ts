@@ -1,12 +1,15 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
 import authRouter from './routes/auth'
 import chatRouter from './routes/chat'
 import stusRouter from './routes/stus'
 import tasksRouter from './routes/tasks'
 import completionsRouter from './routes/completions'
 import betaRouter from './routes/beta'
+
+if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET env var is required')
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -16,8 +19,9 @@ const allowedOrigins = [
   process.env.FRONTEND_URL,
 ].filter((o): o is string => Boolean(o))
 
+app.use(helmet())
 app.use(cors({ origin: allowedOrigins, credentials: true }))
-app.use(express.json())
+app.use(express.json({ limit: '64kb' }))
 
 app.use('/api/auth', authRouter)
 app.use('/api', betaRouter)

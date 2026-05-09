@@ -31,6 +31,15 @@ router.post('/stus/:stuId/completions', async (req: Request, res: Response) => {
     res.status(400).json({ message: 'taskId and date are required' }); return
   }
 
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    res.status(400).json({ message: 'date must be YYYY-MM-DD' }); return
+  }
+
+  const task = await prisma.task.findFirst({ where: { id: taskId, stuId: stu.id } })
+  if (!task) {
+    res.status(404).json({ message: 'Task not found' }); return
+  }
+
   const completion = await prisma.taskCompletion.upsert({
     where: { taskId_date: { taskId, date } },
     update: { completedAt: new Date() },

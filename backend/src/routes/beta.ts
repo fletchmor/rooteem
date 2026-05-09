@@ -1,10 +1,19 @@
 import { Router, Request, Response } from 'express'
 import nodemailer from 'nodemailer'
+import rateLimit from 'express-rate-limit'
 import prisma from '../lib/prisma'
 
 const router = Router()
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+const betaLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many signups from this IP, please try again later.' },
+})
 
 function createTransport() {
   return nodemailer.createTransport({
@@ -19,11 +28,16 @@ function createTransport() {
 }
 
 // POST /api/beta-signup
-router.post('/beta-signup', async (req: Request, res: Response) => {
+router.post('/beta-signup', betaLimiter, async (req: Request, res: Response) => {
   const { name, email } = req.body
 
   if (!name?.trim() || !email?.trim()) {
     res.status(400).json({ message: 'Name and email are required.' })
+    return
+  }
+
+  if (name.trim().length > 100 || email.trim().length > 254) {
+    res.status(400).json({ message: 'Name or email is too long.' })
     return
   }
 

@@ -75,6 +75,17 @@ router.put('/tasks/:taskId', async (req: Request, res: Response) => {
   }
 
   const { name, startTime, allTeem, order, subtasks, day, block, weekStart } = req.body
+
+  if (day !== undefined && !VALID_DAYS.includes(day)) {
+    res.status(400).json({ message: 'invalid day' }); return
+  }
+  if (block !== undefined && !VALID_BLOCKS.includes(block)) {
+    res.status(400).json({ message: 'invalid block' }); return
+  }
+  if (weekStart !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+    res.status(400).json({ message: 'weekStart must be YYYY-MM-DD' }); return
+  }
+
   const updated = await prisma.task.update({
     where: { id: task.id },
     data: {

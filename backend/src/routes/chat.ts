@@ -1,20 +1,35 @@
 
-import { Router, Request, Response } from 'express'
+import { Router, Response } from 'express'
 import Anthropic from '@anthropic-ai/sdk'
+import rateLimit from 'express-rate-limit'
 import { buildSystemPrompt } from '../lib/system_prompt'
+import { requireAuth, AuthRequest } from '../middleware/auth'
 
 const router = Router()
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 const systemPrompt = buildSystemPrompt()
 
+const tipLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please slow down.' },
+})
+
 // POST /api/saia/tip
 // Body: { stuName: string, blocks: { label: string, tasks: { name: string, subtasks: { n: string, m: number, d: string }[] }[] }[] }
 // Streams back SSE with a single scheduling tip
-router.post('/saia/tip', async (req: Request, res: Response) => {
+router.post('/saia/tip', requireAuth, tipLimiter, async (req: AuthRequest, res: Response) => {
   const { stuName, blocks } = req.body
 
-  if (!stuName || !Array.isArray(blocks)) {
+  if (!stuName || typeof stuName !== 'string' || !Array.isArray(blocks)) {
     res.status(400).json({ error: 'stuName and blocks are required' })
+    return
+  }
+
+  if (stuName.length > 100 || blocks.length > 10) {
+    res.status(400).json({ error: 'Input too large' })
     return
   }
 
@@ -28,7 +43,6 @@ router.post('/saia/tip', async (req: Request, res: Response) => {
 
   const userMessage = `Here is ${stuName}'s current daily routine:\n\n${routineSummary}\n\nGive Sam one specific scheduling tip based on this routine.`
 
-  console.log('Saia tip: key present?', !!process.env.ANTHROPIC_API_KEY)
   res.setHeader('Content-Type', 'text/event-stream')
   res.setHeader('Cache-Control', 'no-cache')
   res.setHeader('Connection', 'keep-alive')
@@ -42,7 +56,6 @@ router.post('/saia/tip', async (req: Request, res: Response) => {
     })
 
     for await (const event of stream) {
-      console.log('Saia stream event:', event.type)
       if (
         event.type === 'content_block_delta' &&
         event.delta.type === 'text_delta'
@@ -54,7 +67,7 @@ router.post('/saia/tip', async (req: Request, res: Response) => {
     res.write('data: [DONE]\n\n')
   } catch (err: any) {
     console.error('Saia tip error:', err.message)
-    res.write(`data: ${JSON.stringify({ error: err.message })}\n\n`)
+    res.write(`data: ${JSON.stringify({ error: 'Failed to generate tip.' })}\n\n`)
   } finally {
     res.end()
   }
