@@ -7,10 +7,10 @@ export default function Footer() {
       <div className="container">
         <div className="footer__left">
           <div className="footer__brand">
-            <img src="/logo.png" alt="rooteem logo" className="footer__logo" />
-            rooteem
+            <img src="/logo.png" alt="Rooteem logo" className="footer__logo" />
+            Rooteem
           </div>
-          <p>&copy; {new Date().getFullYear()} rooteem. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Rooteem. All rights reserved.</p>
         </div>
         <p className="footer__privacy">
           Your <Link to="/privacy" className="footer__privacy-link"><strong>Privacy</strong></Link> Matters — Rooteem collects your name and email to create your account, and saves your routines only if

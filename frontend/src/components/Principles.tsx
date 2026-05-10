@@ -14,12 +14,12 @@ const principles = [
   {
     icon: '☁',
     title: 'Mental Relief',
-    desc: 'rooteem carries the cognitive load so you don\'t have to. Offload your mental clutter and breathe a little easier.',
+    desc: 'Rooteem carries the cognitive load so you don\'t have to. Offload your mental clutter and breathe a little easier.',
   },
   {
     icon: '♡',
     title: 'Emotional Support',
-    desc: 'Every interaction is designed to encourage, not judge. rooteem speaks to you the way a good friend would.',
+    desc: 'Every interaction is designed to encourage, not judge. Rooteem speaks to you the way a good friend would.',
   },
 ]
 

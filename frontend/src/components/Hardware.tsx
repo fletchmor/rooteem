@@ -15,7 +15,7 @@ const items = [
   },
   {
     title: 'Built for Success, Not Speed',
-    desc: 'rooteem doesn\'t rush you. It cares about whether you finish feeling good, not whether you finish fast.',
+    desc: 'Rooteem doesn\'t rush you. It cares about whether you finish feeling good, not whether you finish fast.',
   },
 ]
 
