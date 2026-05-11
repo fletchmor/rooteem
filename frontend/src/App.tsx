@@ -13,7 +13,6 @@ import AboutUs from './components/AboutUs'
 import Footer from './components/Footer'
 import Login from './pages/Login'
 import Features from './pages/Features'
-import Teemwork from './pages/Teemwork'
 import KLM from './pages/KLM'
 import Privacy from './pages/Privacy'
 import About from './pages/About'
@@ -110,8 +109,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/features" element={<Features />} />
-      <Route path="/teemwork" element={<Teemwork />} />
-      <Route path="/klm" element={<KLM />} />
+<Route path="/klm" element={<KLM />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/about" element={<About />} />
       <Route element={<SamLayout />}>

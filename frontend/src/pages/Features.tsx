@@ -21,28 +21,24 @@ export default function Features() {
         <div className="features-page__duo">
           <div className="features-page__character">
             <img src="/sam.png" alt="Sam" className="features-page__character-img" />
-            <p className="features-page__meet-name">Meet Sam. Sam is Stu's support — the parent, guardian, caretaker — who helps Stu organize life's moving parts. Sam isn't just a manager — they're a guide, coach, and cheerleader.</p>
-            <p className="features-page__character-body">
-              Sam sets up tasks, calendars, and routines, making sure everything is clear and achievable,
-              knowing that support and structure are essential for building confidence and momentum.
+            <p className="features-page__meet-name">
+              <strong>Meet Sam.</strong>{' '}Sam is the parent, guardian, caretaker, guide, coach, and cheerleader who helps Stu organize
+              life's moving parts. Sam sets up tasks, calendars, and routines, making sure everything is clear and achievable.
             </p>
           </div>
           <div className="features-page__character">
             <img src="/stu.png" alt="Stu" className="features-page__character-img" />
-            <p className="features-page__meet-name">Meet Stu. Stu is bright, curious, and capable.</p>
-            <p className="features-page__character-body">
-              When it comes to managing daily tasks and routines, things can get overwhelming. Whether
-              it's getting ready in the morning, keeping track of school assignments, or remembering chores, Stu
-              often struggles with focus, time management, and knowing where to start. Sometimes tasks feel too
-              big, and distractions get in the way. Stu wants to succeed, but without the right structure, it can feel
-              frustrating and discouraging. Success builds confidence and joy in daily life.
+            <p className="features-page__meet-name">
+              <strong>Meet Stu.</strong>{' '}Stu is bright, curious, and capable, but sometimes the day feels like too much. Stu loses
+              focus, tasks pile up, and it becomes hard to know where to start. Rooteem breaks it all down into small
+              steps so that each one Stu completes builds real momentum.
             </p>
           </div>
         </div>
         <div className="features-page__closing">
-          <p><strong>Sam sets the pace. No judgement, just a plan. When building Stu's routine, Sam designates tasks that may need a Teem effort and which ones Stu can tackle Flying solo.</strong></p>
-          <p><strong>Stu sees the support. On Stu's side, Teem effort appears as a warm visual cue — a small reminder that someone's got their back on this one.</strong></p>
-          <p><strong>The balance to independence shifts naturally. What starts as a Teem effort today can become Flying solo tomorrow. Sam adjusts the tags as Stu builds confidence, and Rooteem tracks the progress quietly in the background. One day they're suddenly doing it on their own.</strong></p>
+          <p><strong>Sam sets the pace.</strong> No judgment, just a plan. When building Stu's routine, Sam designates tasks that may need a Teem Effort and which ones Stu can tackle Flying Solo.</p>
+          <p><strong>Stu sees the support.</strong> On Stu's side, Teem Effort appears as a warm visual cue, a small reminder that someone's got their back on this one.</p>
+          <p><strong>The balance shifts naturally.</strong> What starts as a Teem Effort today can become Flying Solo tomorrow. Sam adjusts the tags as Stu builds confidence, and Rooteem tracks the progress quietly in the background.</p>
         </div>
       </div>
     </div>
