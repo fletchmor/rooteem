@@ -1,7 +1,6 @@
 .teemwork-page {
   min-height: 100vh;
   background: var(--cream-light);
-  padding: 5rem clamp(1.5rem, 6vw, 5rem) 3rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -15,6 +14,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  z-index: 10;
 }
 
 .teemwork-page__back {
@@ -41,12 +41,9 @@
 .teemwork-page__container {
   max-width: 680px;
   margin: 0 auto;
+  padding: 3rem clamp(1.5rem, 6vw, 5rem);
   text-align: center;
   flex: 1;
-}
-
-.teemwork-page h1 {
-  margin-bottom: 1.5rem;
 }
 
 .teemwork-page__lead {
@@ -67,8 +64,10 @@
   display: flex;
   justify-content: flex-end;
   max-width: 680px;
-  margin: 3rem auto 0;
+  margin: 0 auto 3rem;
+  padding: 0 clamp(1.5rem, 6vw, 5rem);
   width: 100%;
+  box-sizing: border-box;
 }
 
 .teemwork-page__login {

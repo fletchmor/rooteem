@@ -7,6 +7,7 @@ export default function Features() {
     <div className="features-page">
       <button className="features-page__back" onClick={() => window.history.back()}>← Back</button>
       <div className="features-page__container">
+        <h2 className="features-page__heading">Teemwork</h2>
 
         <p className="features-page__body">
           Sam builds the structure. Stu brings the effort.

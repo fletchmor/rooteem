@@ -1,9 +1,13 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import Teamwork from '../components/Teamwork'
 import './Teemwork.css'
 
 export default function Teemwork() {
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
+  useEffect(() => {
+    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('revealed'))
+  }, [])
   return (
     <div className="teemwork-page">
       <div className="teemwork-page__corners">
@@ -12,8 +16,8 @@ export default function Teemwork() {
           <img src="/Rooteem.png" alt="Rooteem" />
         </Link>
       </div>
+      <Teamwork />
       <div className="teemwork-page__container">
-        <h1>Teemwork</h1>
         <p className="teemwork-page__lead">
           Teemwork is how Sam and Stu tackle the tough stuff — side by side, never alone.
         </p>
