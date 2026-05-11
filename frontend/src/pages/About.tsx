@@ -3,6 +3,18 @@ import './About.css'
 
 const team = [
   {
+    name: 'Sadhana Akella Mishra',
+    role: 'Founder',
+    bio: 'Financial services executive with over 20 years of experience in a variety of C-Suite roles, managing institutional and regulatory risk across areas including Legal, Audit, Compliance, Information and IT Security. She brings years of experience working with a multitude of startup organizations as an early-stage employee and advisor.',
+    photo: '/sadh-photo.jpg',
+  },
+  {
+    name: 'Fletcher Morris',
+    role: 'Software Engineer',
+    bio: 'Fletcher is a software engineer with experience across both front-end and back-end development, focused on building scalable, reliable systems. He applies strong system design principles to create software that is efficient, maintainable, and built to last.',
+    photo: '/fletcher-photo.PNG',
+  },
+  {
     name: 'Karthik Rajeev',
     role: 'Digital Product Designer',
     bio: 'Karthik is focused on creating simple, intuitive experiences that help people get started and keep going. He enjoys turning complex ideas into clear, calm products that reduce friction and support everyday momentum.',
@@ -13,18 +25,6 @@ const team = [
     role: 'Visual Communication Designer',
     bio: 'Shruthi is a Visual Communication Design student focused on graphic design, branding, and visual storytelling.',
     photo: '/shruthi.jpg',
-  },
-  {
-    name: 'Fletcher Morris',
-    role: 'Software Engineer',
-    bio: 'Fletcher is a software engineer with experience across both front-end and back-end development, focused on building scalable, reliable systems. He applies strong system design principles to create software that is efficient, maintainable, and built to last.',
-    photo: '/fletcher-photo.PNG',
-  },
-  {
-    name: 'Sadhana Akella Mishra',
-    role: 'Founder',
-    bio: 'Financial services executive with over 20 years of experience in a variety of C-Suite roles, managing institutional and regulatory risk across areas including Legal, Audit, Compliance, Information and IT Security. She brings years of experience working with a multitude of startup organizations as an early-stage employee and advisor.',
-    photo: '/sadh-photo.jpg',
   },
 ]
 

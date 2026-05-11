@@ -1,32 +1,48 @@
 .klm-page {
   min-height: 100vh;
   background: var(--cream-light);
-  padding: 2rem clamp(1.5rem, 6vw, 5rem) var(--section-padding);
+  padding: 5rem clamp(1.5rem, 6vw, 5rem) 3rem;
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.klm-page__corners {
+  position: absolute;
+  top: 2rem;
+  left: clamp(1.5rem, 6vw, 5rem);
+  right: clamp(1.5rem, 6vw, 5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .klm-page__back {
-  display: inline-block;
   font-size: 0.95rem;
   color: var(--sage-dark);
-  text-decoration: none;
-  margin-bottom: 2rem;
-  transition: color var(--transition-base);
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
   font-family: inherit;
+  transition: color var(--transition-base);
 }
 
 .klm-page__back:hover {
   color: var(--sage);
 }
 
+.klm-page__logo img {
+  height: 36px;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
 .klm-page__container {
   max-width: 680px;
   margin: 0 auto;
   text-align: center;
+  flex: 1;
 }
 
 .klm-page__eyebrow {
@@ -55,4 +71,28 @@
   width: 100%;
   border-radius: 10px;
   mix-blend-mode: multiply;
+}
+
+.klm-page__actions {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 680px;
+  margin: 3rem auto 0;
+  width: 100%;
+}
+
+.klm-page__login {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--sage-dark);
+  text-decoration: none;
+  border: 1.5px solid var(--sage);
+  border-radius: 6px;
+  padding: 0.4rem 1.1rem;
+  transition: background var(--transition-base), color var(--transition-base);
+}
+
+.klm-page__login:hover {
+  background: var(--sage);
+  color: #fff;
 }

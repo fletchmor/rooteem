@@ -23,7 +23,10 @@ export default function Hardware() {
   return (
     <section id="hardware" className="hardware" data-reveal>
       <div className="container">
-        <h2>The Hardware</h2>
+        <div className="hardware__heading-row">
+          <h2>The Hardware</h2>
+          <span className="hardware__badge">In Development</span>
+        </div>
         <p className="hardware__subtitle">
           A dedicated device designed around focus, simplicity, and calm.
         </p>
@@ -35,6 +38,9 @@ export default function Hardware() {
             </div>
           ))}
         </div>
+        <p className="hardware__footnote">
+          After Sam sets up Stu's routine, we'll give Sam a sample of Stu's experience.
+        </p>
       </div>
     </section>
   )
