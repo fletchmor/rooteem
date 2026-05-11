@@ -53,7 +53,7 @@ const WelcomeScreen = () => {
         <div style={{ maxWidth: 560, margin: "0 auto", padding: "80px 24px 40px", textAlign: "center" }}>
           {/* Logo */}
           <div style={{ width: 72, height: 72, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 36, color: COLORS.teal, margin: "0 auto 20px", boxShadow: "0 4px 20px rgba(250,195,110,0.4)" }}>R</div>
-          <h1 style={{ fontSize: 36, color: COLORS.white, fontWeight: 700, margin: "0 0 8px", letterSpacing: "-0.5px" }}>rooteem</h1>
+          <h1 style={{ fontSize: 36, color: COLORS.white, fontWeight: 700, margin: "0 0 8px", letterSpacing: "-0.5px" }}>Rooteem</h1>
           <p style={{ fontSize: 16, color: "rgba(255,255,255,0.85)", margin: "0 0 48px", fontStyle: "italic" }}>
             Discover Your Flow through Micro Successes
           </p>
@@ -61,7 +61,7 @@ const WelcomeScreen = () => {
           {/* Value proposition — persona-driven */}
           <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 20, padding: "32px 28px", marginBottom: 32, textAlign: "left", boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}>
             <p style={{ fontSize: 16, color: COLORS.darkText, lineHeight: 1.7, margin: "0 0 16px" }}>
-              Life has a lot of moving parts. At rooteem, we believe everyone deserves structure that fits — not fixes. We want to help <strong>you</strong>, as <strong style={{ color: COLORS.teal }}>Sam</strong> (Setup Administrative Manager), create gentle, structured routines that make daily tasks feel manageable — for yourself and for <strong style={{ color: COLORS.teal }}>Stu</strong>, your Successful Target User.
+              Life has a lot of moving parts. At Rooteem, we believe everyone deserves structure that fits — not fixes. We want to help <strong>you</strong>, as <strong style={{ color: COLORS.teal }}>Sam</strong> (Setup Administrative Manager), create gentle, structured routines that make daily tasks feel manageable — for yourself and for <strong style={{ color: COLORS.teal }}>Stu</strong>, your Successful Target User.
             </p>
             <p style={{ fontSize: 14, color: COLORS.lightText, lineHeight: 1.6, margin: 0 }}>
               No complicated setup. No judgment. Just small steps, clear structure, and a little celebration along the way.
@@ -123,7 +123,7 @@ const WelcomeScreen = () => {
         <div style={{ background: COLORS.teal, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16, color: COLORS.teal }}>R</div>
-            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>rooteem</span>
+            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>Rooteem</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {[1, 2, 3].map(n => (
@@ -289,7 +289,7 @@ const WelcomeScreen = () => {
         <div style={{ background: COLORS.teal, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", background: COLORS.gold, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16, color: COLORS.teal }}>R</div>
-            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>rooteem</span>
+            <span style={{ color: COLORS.white, fontSize: 18, fontWeight: 600 }}>Rooteem</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {[1, 2, 3].map(n => (
