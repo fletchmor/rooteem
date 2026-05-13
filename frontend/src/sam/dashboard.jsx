@@ -611,6 +611,14 @@ const Dashboard = () => {
                                     }}
                                   />
                                   <span style={{ fontSize: 11, color: COLORS.lightText, flexShrink: 0 }}>min</span>
+                                  {(() => {
+                                    const subtaskSum = editDraft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0);
+                                    return subtaskSum > 0 && editDraft.duration !== "" && (editDraft.duration || 0) < subtaskSum ? (
+                                      <span style={{ fontSize: 11, color: "#e07b39", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                        Must be at least {subtaskSum}m (sum of steps)
+                                      </span>
+                                    ) : null;
+                                  })()}
                                 </div>
                                 {/* Subtasks */}
                                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -885,13 +893,19 @@ const Dashboard = () => {
                           <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                             {isEditing ? (
                               <>
-                                <button
-                                  onClick={() => updateTask(blockId, tIdx, editDraft, task.id)}
-                                  title="Save"
-                                  onMouseEnter={e => { e.currentTarget.style.opacity = "0.85"; }}
-                                  onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
-                                  style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s" }}
-                                >✓</button>
+                                {(() => {
+                                  const subtaskSum = editDraft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0);
+                                  const durationInvalid = subtaskSum > 0 && editDraft.duration !== "" && (editDraft.duration || 0) < subtaskSum;
+                                  return (
+                                    <button
+                                      onClick={() => !durationInvalid && updateTask(blockId, tIdx, editDraft, task.id)}
+                                      title={durationInvalid ? `Duration must be at least ${subtaskSum}m` : "Save"}
+                                      onMouseEnter={e => { if (!durationInvalid) e.currentTarget.style.opacity = "0.85"; }}
+                                      onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
+                                      style={{ background: durationInvalid ? COLORS.border : COLORS.teal, color: durationInvalid ? COLORS.lightText : COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: durationInvalid ? "not-allowed" : "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s, background 0.15s" }}
+                                    >✓</button>
+                                  );
+                                })()}
                                 <button
                                   onClick={() => { setEditingTask(null); setEditDraft(null); }}
                                   title="Cancel"
