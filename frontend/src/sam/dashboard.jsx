@@ -294,7 +294,7 @@ const Dashboard = () => {
       <div style={{ width: 240, background: COLORS.teal, padding: "20px 0", display: "flex", flexDirection: "column", flexShrink: 0, overflowY: "auto" }}>
         {/* Logo */}
         <div
-          onClick={() => navigate("/sam/dashboard")}
+          onClick={() => navigate("/sam")}
           style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)", cursor: "pointer" }}
         >
           <img src="/Rooteem.png" alt="Rooteem" style={{ height: 36, width: "auto", mixBlendMode: "multiply" }} />
@@ -1208,7 +1208,7 @@ const Dashboard = () => {
               letterSpacing: "0.3px",
             }}
           >
-            Confirm Week →
+            Preview Stu's View →
           </button>
         </div>
 

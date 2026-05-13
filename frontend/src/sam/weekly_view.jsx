@@ -575,7 +575,7 @@ const WeeklyView = () => {
             letterSpacing: "0.3px",
           }}
         >
-          Confirm Week →
+          Preview Stu's View →
         </button>
       </div>
     </div>
