@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useRoutines, getTodayIndex } from "./RoutinesContext";
+import { useRoutines, getTodayIndex, getWeekStart } from "./RoutinesContext";
 import { DAYS, COLORS } from "./utils";
 import { api } from "./api";
 
@@ -8,6 +8,7 @@ const StuSelector = () => {
   const navigate = useNavigate();
   const { stus, setStus, setActiveStu, allRoutines, loading } = useRoutines();
   const todayKey = DAYS[getTodayIndex()];
+  const weekStart = getWeekStart();
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAge, setNewAge] = useState("");
@@ -83,7 +84,7 @@ const StuSelector = () => {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           {stus.map((stu, i) => {
-            const taskCount = Object.values(allRoutines[stu.id]?.[todayKey] ?? {}).flat().length;
+            const taskCount = Object.values(allRoutines[stu.id]?.[weekStart]?.[todayKey] ?? {}).flat().length;
             return (
               <div
                 key={stu.id}

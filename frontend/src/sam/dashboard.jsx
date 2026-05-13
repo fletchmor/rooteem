@@ -221,7 +221,7 @@ const Dashboard = () => {
     const controller = new AbortController();
     fetchSaiaTip(controller.signal);
     return () => controller.abort();
-  }, [fetchSaiaTip]);
+  }, [fetchSaiaTip, selectedDay]);
 
   useEffect(() => {
     setActiveWeekStart(activeWeekStartParam);
