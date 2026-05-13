@@ -294,7 +294,7 @@ const Dashboard = () => {
       <div style={{ width: 240, background: COLORS.teal, padding: "20px 0", display: "flex", flexDirection: "column", flexShrink: 0, overflowY: "auto" }}>
         {/* Logo */}
         <div
-          onClick={() => navigate("/sam")}
+          onClick={() => navigate("/sam/dashboard")}
           style={{ padding: "0 20px 20px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.15)", cursor: "pointer" }}
         >
           <img src="/Rooteem.png" alt="Rooteem" style={{ height: 36, width: "auto", mixBlendMode: "multiply" }} />
@@ -903,20 +903,22 @@ const Dashboard = () => {
                                               <button
                                                 onClick={() => {
                                                   if (!quickEditSubtask.name.trim()) return;
+                                                  const minutes = typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1;
+                                                  const qTask = weekRoutines[dayKey]?.[quickEditSubtask.blockId]?.find(t => t.id === quickEditSubtask.taskId);
+                                                  if (!qTask) { setQuickEditSubtask(null); return; }
+                                                  const newSubtasks = qTask.subtasks.map((s, si) =>
+                                                    si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: minutes }
+                                                  );
                                                   setWeekRoutines(prev => ({
                                                     ...prev,
                                                     [dayKey]: {
                                                       ...prev[dayKey],
                                                       [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map(t =>
-                                                        t.id !== quickEditSubtask.taskId ? t : {
-                                                          ...t,
-                                                          subtasks: t.subtasks.map((s, si) =>
-                                                            si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
-                                                          ),
-                                                        }
+                                                        t.id !== quickEditSubtask.taskId ? t : { ...t, subtasks: newSubtasks }
                                                       ),
                                                     },
                                                   }));
+                                                  apiUpdateTask(quickEditSubtask.taskId, { subtasks: newSubtasks });
                                                   setQuickEditSubtask(null);
                                                 }}
                                                 style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 5, padding: "3px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
@@ -934,20 +936,23 @@ const Dashboard = () => {
                                           key={sIdx}
                                           onClick={() => {
                                             if (quickEditSubtask && quickEditSubtask.name.trim()) {
-                                              setWeekRoutines(prev => ({
-                                                ...prev,
-                                                [dayKey]: {
-                                                  ...prev[dayKey],
-                                                  [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map(t =>
-                                                    t.id !== quickEditSubtask.taskId ? t : {
-                                                      ...t,
-                                                      subtasks: t.subtasks.map((s, si) =>
-                                                        si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1 }
-                                                      ),
-                                                    }
-                                                  ),
-                                                },
-                                              }));
+                                              const minutes = typeof quickEditSubtask.minutes === "number" ? quickEditSubtask.minutes : 1;
+                                              const prevTask = weekRoutines[dayKey]?.[quickEditSubtask.blockId]?.find(t => t.id === quickEditSubtask.taskId);
+                                              if (prevTask) {
+                                                const newSubtasks = prevTask.subtasks.map((s, si) =>
+                                                  si !== quickEditSubtask.sIdx ? s : { ...s, n: quickEditSubtask.name.trim(), m: minutes }
+                                                );
+                                                setWeekRoutines(prev => ({
+                                                  ...prev,
+                                                  [dayKey]: {
+                                                    ...prev[dayKey],
+                                                    [quickEditSubtask.blockId]: prev[dayKey][quickEditSubtask.blockId].map(t =>
+                                                      t.id !== quickEditSubtask.taskId ? t : { ...t, subtasks: newSubtasks }
+                                                    ),
+                                                  },
+                                                }));
+                                                apiUpdateTask(quickEditSubtask.taskId, { subtasks: newSubtasks });
+                                              }
                                             }
                                             setQuickEditSubtask({ blockId, taskId: task.id, sIdx, name: st.n, minutes: st.m });
                                           }}

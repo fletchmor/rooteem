@@ -5,7 +5,7 @@ import { COLORS, DAYS, DAYS_FULL, BLOCK_META, getDifficultySummary, getTaskMinut
 
 const WeeklyView = () => {
   const navigate = useNavigate();
-  const { weekRoutines, setWeekRoutines, activeWeekStart, stus, activeStu } = useRoutines();
+  const { weekRoutines, setWeekRoutines, activeWeekStart, stus, activeStu, deleteTask: apiDeleteTask } = useRoutines();
   const stuName = stus[activeStu]?.name ?? "Stu";
   const todayIndex = getTodayIndex();
   const [activeDay, setActiveDay] = useState(DAYS[todayIndex]); // which day to show
@@ -50,12 +50,9 @@ const WeeklyView = () => {
 
   // Light editing: delete a task
   const deleteTask = (day, block, taskIdx) => {
-    setWeekRoutines(prev => {
-      const updated = { ...prev };
-      updated[day] = { ...updated[day] };
-      updated[day][block] = updated[day][block].filter((_, i) => i !== taskIdx);
-      return updated;
-    });
+    const taskId = weekRoutines[day]?.[block]?.[taskIdx]?.id;
+    if (!taskId) return;
+    apiDeleteTask(taskId, day, block);
     setDeleteConfirm(null);
     showNotif("Task removed");
   };
