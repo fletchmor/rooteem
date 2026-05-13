@@ -25,6 +25,7 @@ const Dashboard = () => {
   const [taskLimitWarning, setTaskLimitWarning] = useState(null);
   const [limitAcknowledged, setLimitAcknowledged] = useState({});
   const [subtaskLimitWarning, setSubtaskLimitWarning] = useState(false);
+  const [durationMissingWarning, setDurationMissingWarning] = useState(false);
   const [subtaskLimitAcknowledged, setSubtaskLimitAcknowledged] = useState(false);
   const [quickEditSubtask, setQuickEditSubtask] = useState(null);
   const [samName, setSamName] = useState("Sam");
@@ -94,13 +95,20 @@ const Dashboard = () => {
   };
 
   const updateTask = (blockId, _tIdx, draft, taskId) => {
+    if (draft.subtasks.length === 0 && !draft.duration) {
+      setDurationMissingWarning(true);
+      return;
+    }
+    setDurationMissingWarning(false);
+    const subtaskSum = draft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0);
+    const duration = draft.subtasks.length > 0 ? (subtaskSum || null) : (draft.duration || null);
     setWeekRoutines(prev => {
       const block = (prev[dayKey]?.[blockId] || []).map(t =>
-        t.id === taskId ? { ...t, name: draft.name, duration: draft.duration || null, subtasks: draft.subtasks } : t
+        t.id === taskId ? { ...t, name: draft.name, duration, subtasks: draft.subtasks } : t
       );
       return { ...prev, [dayKey]: { ...prev[dayKey], [blockId]: block } };
     });
-    apiUpdateTask(taskId, { name: draft.name, duration: draft.duration || null, subtasks: draft.subtasks });
+    apiUpdateTask(taskId, { name: draft.name, duration, subtasks: draft.subtasks });
     setEditingTask(null);
     setEditDraft(null);
   };
@@ -597,32 +605,44 @@ const Dashboard = () => {
                                       boxSizing: "border-box",
                                     }}
                                   />
-                                  <input
-                                    type="number"
-                                    min="1"
-                                    placeholder="min"
-                                    value={editDraft.duration || ""}
-                                    onChange={e => setEditDraft(d => ({ ...d, duration: e.target.value === "" ? "" : parseInt(e.target.value) }))}
-                                    onBlur={e => {
-                                      const val = parseInt(e.target.value);
-                                      if (e.target.value !== "" && (!val || val < 1)) setEditDraft(d => ({ ...d, duration: 1 }));
-                                    }}
-                                    style={{
-                                      width: 64, fontSize: 13, fontFamily: "inherit",
-                                      border: `1px solid ${COLORS.border}`, borderRadius: 8,
-                                      padding: "6px 8px", outline: "none", color: COLORS.darkText,
-                                      textAlign: "center", flexShrink: 0,
-                                    }}
-                                  />
-                                  <span style={{ fontSize: 11, color: COLORS.lightText, flexShrink: 0 }}>min</span>
-                                  {(() => {
-                                    const subtaskSum = editDraft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0);
-                                    return subtaskSum > 0 && editDraft.duration !== "" && (editDraft.duration || 0) < subtaskSum ? (
-                                      <span style={{ fontSize: 11, color: "#e07b39", fontWeight: 600, whiteSpace: "nowrap" }}>
-                                        Must be at least {subtaskSum}m (sum of steps)
-                                      </span>
-                                    ) : null;
-                                  })()}
+                                  {editDraft.subtasks.length > 0 ? (
+                                    <span style={{
+                                      fontSize: 12, fontWeight: 600, color: COLORS.teal,
+                                      background: COLORS.tealPale, borderRadius: 6,
+                                      padding: "4px 9px", flexShrink: 0,
+                                    }}>
+                                      {editDraft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0)}m
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <input
+                                        type="number"
+                                        min="1"
+                                        placeholder="min"
+                                        value={editDraft.duration || ""}
+                                        onChange={e => {
+                                          setDurationMissingWarning(false);
+                                          setEditDraft(d => ({ ...d, duration: e.target.value === "" ? "" : parseInt(e.target.value) }));
+                                        }}
+                                        onBlur={e => {
+                                          const val = parseInt(e.target.value);
+                                          if (e.target.value !== "" && (!val || val < 1)) setEditDraft(d => ({ ...d, duration: 1 }));
+                                        }}
+                                        style={{
+                                          width: 64, fontSize: 13, fontFamily: "inherit",
+                                          border: `1px solid ${COLORS.border}`, borderRadius: 8,
+                                          padding: "6px 8px", outline: "none", color: COLORS.darkText,
+                                          textAlign: "center", flexShrink: 0,
+                                        }}
+                                      />
+                                      <span style={{ fontSize: 11, color: COLORS.lightText, flexShrink: 0 }}>min</span>
+                                      {durationMissingWarning && (
+                                        <span style={{ fontSize: 11, color: "#e07b39", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                          Please add a duration
+                                        </span>
+                                      )}
+                                    </>
+                                  )}
                                 </div>
                                 {/* Subtasks */}
                                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -736,15 +756,20 @@ const Dashboard = () => {
                               /* ── View mode ── */
                               <>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                                  {task.duration && (
-                                    <span style={{
-                                      fontSize: 11, fontWeight: 600, color: COLORS.teal,
-                                      background: COLORS.tealPale, borderRadius: 6,
-                                      padding: "2px 7px", flexShrink: 0,
-                                    }}>
-                                      {task.duration}m
-                                    </span>
-                                  )}
+                                  {(() => {
+                                    const mins = task.subtasks.length > 0
+                                      ? task.subtasks.reduce((sum, s) => sum + (s.m || 0), 0)
+                                      : task.duration;
+                                    return mins ? (
+                                      <span style={{
+                                        fontSize: 11, fontWeight: 600, color: COLORS.teal,
+                                        background: COLORS.tealPale, borderRadius: 6,
+                                        padding: "2px 7px", flexShrink: 0,
+                                      }}>
+                                        {mins}m
+                                      </span>
+                                    ) : null;
+                                  })()}
                                   <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText }}>
                                     {task.name}
                                   </span>
@@ -897,21 +922,15 @@ const Dashboard = () => {
                           <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                             {isEditing ? (
                               <>
-                                {(() => {
-                                  const subtaskSum = editDraft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0);
-                                  const durationInvalid = subtaskSum > 0 && editDraft.duration !== "" && (editDraft.duration || 0) < subtaskSum;
-                                  return (
-                                    <button
-                                      onClick={() => !durationInvalid && updateTask(blockId, tIdx, editDraft, task.id)}
-                                      title={durationInvalid ? `Duration must be at least ${subtaskSum}m` : "Save"}
-                                      onMouseEnter={e => { if (!durationInvalid) e.currentTarget.style.opacity = "0.85"; }}
-                                      onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
-                                      style={{ background: durationInvalid ? COLORS.border : COLORS.teal, color: durationInvalid ? COLORS.lightText : COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: durationInvalid ? "not-allowed" : "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s, background 0.15s" }}
-                                    >✓</button>
-                                  );
-                                })()}
                                 <button
-                                  onClick={() => { setEditingTask(null); setEditDraft(null); }}
+                                  onClick={() => updateTask(blockId, tIdx, editDraft, task.id)}
+                                  title="Save"
+                                  onMouseEnter={e => { e.currentTarget.style.opacity = "0.85"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
+                                  style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s" }}
+                                >✓</button>
+                                <button
+                                  onClick={() => { setEditingTask(null); setEditDraft(null); setDurationMissingWarning(false); }}
                                   title="Cancel"
                                   onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; }}
                                   onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
