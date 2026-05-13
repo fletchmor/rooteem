@@ -164,9 +164,13 @@ const Dashboard = () => {
       label: b.label, time: b.time,
       tasks: b.tasks.map(t => ({ name: t.name, subtasks: t.subtasks })),
     }));
+    const token = localStorage.getItem("rooteem_token");
     fetch("/api/saia/tip", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({ stuName: stus[activeStu].name, blocks }),
       signal,
     }).then(res => {
