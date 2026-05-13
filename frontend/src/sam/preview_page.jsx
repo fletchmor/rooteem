@@ -441,12 +441,12 @@ const PreviewPage = () => {
                           padding: "10px 0",
                         }}
                       >
-                        {task.startTime && (
+                        {task.duration && (
                           <span style={{
                             fontSize: 12, color: "#888", fontWeight: 500,
-                            minWidth: 62, flexShrink: 0, marginRight: 10,
+                            minWidth: 40, flexShrink: 0, marginRight: 10,
                           }}>
-                            {formatStartTime(task.startTime)}
+                            {task.duration}m
                           </span>
                         )}
                         <span style={{ flex: 1, fontSize: 14, color: "#1a1a1a" }}>{task.name}</span>

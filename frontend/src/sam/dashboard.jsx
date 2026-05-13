@@ -3,30 +3,6 @@ import { useRoutines, getTodayIndex, getWeekStart } from "./RoutinesContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
 
-const BLOCK_TIME_RANGES = {
-  morning: { start: [7, 0],  end: [15, 15] },
-  midday:  { start: [15, 30], end: [17, 45] },
-  evening: { start: [18, 0], end: [19, 45] },
-  night:   { start: [20, 0], end: [21, 45] },
-};
-
-const generateTimeOptions = (blockId) => {
-  const range = BLOCK_TIME_RANGES[blockId];
-  if (!range) return [];
-  const options = [];
-  let [h, m] = range.start;
-  const [endH, endM] = range.end;
-  while (h < endH || (h === endH && m <= endM)) {
-    const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-    const ampm = h >= 12 ? "PM" : "AM";
-    const displayH = h % 12 || 12;
-    const label = `${String(displayH).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
-    options.push({ value, label });
-    m += 15;
-    if (m >= 60) { m = 0; h++; }
-  }
-  return options;
-};
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -75,13 +51,7 @@ const Dashboard = () => {
         {
           ...meta,
           tasks: (dayData[blockId] || [])
-            .map(task => ({ ...task, completed: 0, total: task.subtasks.length }))
-            .sort((a, b) => {
-              if (!a.startTime && !b.startTime) return 0;
-              if (!a.startTime) return 1;
-              if (!b.startTime) return -1;
-              return a.startTime.localeCompare(b.startTime);
-            }),
+            .map(task => ({ ...task, completed: 0, total: task.subtasks.length })),
         },
       ])
     );
@@ -97,7 +67,7 @@ const Dashboard = () => {
     const task = await createTask(dayKey, blockId, newTask);
     if (task) {
       setEditingTask(`${blockId}-${task.id}`);
-      setEditDraft({ name: task.name, startTime: task.startTime || "", subtasks: task.subtasks.map(s => ({ ...s })) });
+      setEditDraft({ name: task.name, duration: task.duration ?? "", subtasks: task.subtasks.map(s => ({ ...s })) });
       setSubtaskLimitWarning(false);
       setQuickEditSubtask(null);
     }
@@ -126,11 +96,11 @@ const Dashboard = () => {
   const updateTask = (blockId, _tIdx, draft, taskId) => {
     setWeekRoutines(prev => {
       const block = (prev[dayKey]?.[blockId] || []).map(t =>
-        t.id === taskId ? { ...t, name: draft.name, startTime: draft.startTime || null, subtasks: draft.subtasks } : t
+        t.id === taskId ? { ...t, name: draft.name, duration: draft.duration || null, subtasks: draft.subtasks } : t
       );
       return { ...prev, [dayKey]: { ...prev[dayKey], [blockId]: block } };
     });
-    apiUpdateTask(taskId, { name: draft.name, startTime: draft.startTime || null, subtasks: draft.subtasks });
+    apiUpdateTask(taskId, { name: draft.name, duration: draft.duration || null, subtasks: draft.subtasks });
     setEditingTask(null);
     setEditDraft(null);
   };
@@ -677,34 +647,24 @@ const Dashboard = () => {
                                       boxSizing: "border-box",
                                     }}
                                   />
-                                  {(() => {
-                                    const usedTimes = new Set(
-                                      block.tasks
-                                        .filter(t => t.id !== task.id)
-                                        .map(t => t.startTime)
-                                        .filter(Boolean)
-                                    );
-                                    const options = generateTimeOptions(blockId).filter(
-                                      o => !usedTimes.has(o.value)
-                                    );
-                                    return (
-                                      <select
-                                        value={editDraft.startTime || ""}
-                                        onChange={e => setEditDraft(d => ({ ...d, startTime: e.target.value }))}
-                                        style={{
-                                          fontSize: 13, fontFamily: "inherit",
-                                          border: `1px solid ${COLORS.border}`, borderRadius: 8,
-                                          padding: "6px 8px", outline: "none", color: editDraft.startTime ? COLORS.darkText : COLORS.lightText,
-                                          background: COLORS.white, cursor: "pointer", flexShrink: 0,
-                                        }}
-                                      >
-                                        <option value="">No time</option>
-                                        {options.map(o => (
-                                          <option key={o.value} value={o.value}>{o.label}</option>
-                                        ))}
-                                      </select>
-                                    );
-                                  })()}
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    placeholder="min"
+                                    value={editDraft.duration || ""}
+                                    onChange={e => setEditDraft(d => ({ ...d, duration: e.target.value === "" ? "" : parseInt(e.target.value) }))}
+                                    onBlur={e => {
+                                      const val = parseInt(e.target.value);
+                                      if (e.target.value !== "" && (!val || val < 1)) setEditDraft(d => ({ ...d, duration: 1 }));
+                                    }}
+                                    style={{
+                                      width: 64, fontSize: 13, fontFamily: "inherit",
+                                      border: `1px solid ${COLORS.border}`, borderRadius: 8,
+                                      padding: "6px 8px", outline: "none", color: COLORS.darkText,
+                                      textAlign: "center", flexShrink: 0,
+                                    }}
+                                  />
+                                  <span style={{ fontSize: 11, color: COLORS.lightText, flexShrink: 0 }}>min</span>
                                 </div>
                                 {/* Subtasks */}
                                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -818,17 +778,13 @@ const Dashboard = () => {
                               /* ── View mode ── */
                               <>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                                  {task.startTime && (
+                                  {task.duration && (
                                     <span style={{
                                       fontSize: 11, fontWeight: 600, color: COLORS.teal,
                                       background: COLORS.tealPale, borderRadius: 6,
                                       padding: "2px 7px", flexShrink: 0,
                                     }}>
-                                      {(() => {
-                                        const [h, m] = task.startTime.split(":").map(Number);
-                                        const ampm = h >= 12 ? "PM" : "AM";
-                                        return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${ampm}`;
-                                      })()}
+                                      {task.duration}m
                                     </span>
                                   )}
                                   <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.darkText }}>
@@ -1002,7 +958,7 @@ const Dashboard = () => {
                               <button
                                 onClick={() => {
                                   setEditingTask(`${blockId}-${task.id}`);
-                                  setEditDraft({ name: task.name, startTime: task.startTime || "", subtasks: task.subtasks.map(s => ({ ...s })) });
+                                  setEditDraft({ name: task.name, duration: task.duration ?? "", subtasks: task.subtasks.map(s => ({ ...s })) });
                                   setSubtaskLimitWarning(false);
                                   setQuickEditSubtask(null);
                                 }}

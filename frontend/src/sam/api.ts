@@ -89,6 +89,7 @@ export interface Task {
   block: string
   weekStart: string
   name: string
+  duration: number | null
   allTeem: boolean
   order: number
   subtasks: Subtask[]

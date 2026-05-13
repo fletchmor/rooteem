@@ -1,0 +1,2 @@
+ALTER TABLE "Task" DROP COLUMN "startTime";
+ALTER TABLE "Task" ADD COLUMN "duration" INTEGER;
