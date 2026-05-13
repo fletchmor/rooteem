@@ -731,7 +731,7 @@ const Dashboard = () => {
                                     </div>
                                     {/* Solo / Teem picker */}
                                     <div style={{ display: "flex", gap: 6, paddingLeft: 2 }}>
-                                      {[{ val: "solo", label: "Flying Solo", active: COLORS.green, activeBg: COLORS.greenPale, activeText: "#2d7a3a" }, { val: "teem", label: "Team Effort", active: COLORS.gold, activeBg: COLORS.goldLight, activeText: "#b8860b" }].map(opt => (
+                                      {[{ val: "solo", label: "Flying Solo", active: COLORS.green, activeBg: COLORS.greenPale, activeText: "#2d7a3a" }, { val: "teem", label: "Teem Effort", active: COLORS.gold, activeBg: COLORS.goldLight, activeText: "#b8860b" }].map(opt => (
                                         <button
                                           key={opt.val}
                                           onClick={() => { setSubtaskTypeMissingWarning(false); setEditDraft(d => ({ ...d, subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, d: opt.val } : s) })); }}
@@ -783,11 +783,6 @@ const Dashboard = () => {
                                     fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s, border-color 0.15s",
                                   }}
                                 >+ Add step</button>
-                                {/* Remove task */}
-                                <button
-                                  onClick={() => { deleteTask(blockId, tIdx, task.id); setEditingTask(null); setEditDraft(null); }}
-                                  style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: COLORS.red, textDecoration: "underline", cursor: "pointer", textAlign: "right", marginTop: 4, fontFamily: "inherit" }}
-                                >Remove task</button>
                               </div>
                             ) : (
                               /* ── View mode ── */
@@ -813,15 +808,15 @@ const Dashboard = () => {
                                   {task.subtasks.length > 0 && (
                                     diffSummary.allTeem ? (
                                       <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b", display: "inline-flex", alignItems: "center", gap: 3 }}>
-                                        {"\u{1F91D}"} Teem effort (all)
+                                        {"\u{1F91D}"} Teem Effort (all)
                                       </span>
                                     ) : diffSummary.teem === 0 ? (
                                       <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>
-                                        Flying solo
+                                        Flying Solo
                                       </span>
                                     ) : diffSummary.solo === 0 ? (
                                       <span style={{ padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>
-                                        Teem effort
+                                        Teem Effort
                                       </span>
                                     ) : (
                                       <>
@@ -956,23 +951,31 @@ const Dashboard = () => {
                           </div>
 
                           {/* Edit icons — pencil in view mode, ✓/✕ in edit mode */}
-                          <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
                             {isEditing ? (
                               <>
+                                <div style={{ display: "flex", gap: 6, width: "100%" }}>
+                                  <button
+                                    onClick={() => updateTask(blockId, tIdx, editDraft, task.id)}
+                                    title="Save"
+                                    onMouseEnter={e => { e.currentTarget.style.opacity = "0.85"; }}
+                                    onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
+                                    style={{ flex: 1, background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s" }}
+                                  >✓</button>
+                                  <button
+                                    onClick={() => { setEditingTask(null); setEditDraft(null); setDurationMissingWarning(false); setSubtaskTypeMissingWarning(false); }}
+                                    title="Cancel"
+                                    onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+                                    style={{ flex: 1, background: "none", color: COLORS.warmGray, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, lineHeight: 1, transition: "background 0.15s" }}
+                                  >✕</button>
+                                </div>
                                 <button
-                                  onClick={() => updateTask(blockId, tIdx, editDraft, task.id)}
-                                  title="Save"
-                                  onMouseEnter={e => { e.currentTarget.style.opacity = "0.85"; }}
-                                  onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
-                                  style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s" }}
-                                >✓</button>
-                                <button
-                                  onClick={() => { setEditingTask(null); setEditDraft(null); setDurationMissingWarning(false); setSubtaskTypeMissingWarning(false); }}
-                                  title="Cancel"
-                                  onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; }}
-                                  onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
-                                  style={{ background: "none", color: COLORS.warmGray, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, lineHeight: 1, transition: "background 0.15s" }}
-                                >✕</button>
+                                  onClick={() => { deleteTask(blockId, tIdx, task.id); setEditingTask(null); setEditDraft(null); setDurationMissingWarning(false); setSubtaskTypeMissingWarning(false); }}
+                                  onMouseEnter={e => { e.currentTarget.style.background = "#fee2e2"; e.currentTarget.style.borderColor = COLORS.red; e.currentTarget.style.color = "#b91c1c"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.red; e.currentTarget.style.color = COLORS.red; }}
+                                  style={{ width: "100%", background: "none", border: `1px solid ${COLORS.red}`, borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 600, color: COLORS.red, cursor: "pointer", fontFamily: "inherit", transition: "background 0.15s, color 0.15s, border-color 0.15s" }}
+                                >Remove Task</button>
                               </>
                             ) : copyModeBlock !== blockId ? (
                               <button
