@@ -32,7 +32,7 @@ const Dashboard = () => {
   const [samNameInput, setSamNameInput] = useState("Sam");
   const [copyModeBlock, setCopyModeBlock] = useState(null);
   const [selectedForCopy, setSelectedForCopy] = useState(new Set());
-  const [copyDestDays, setCopyDestDays] = useState(new Set([0]));
+  const [copyDestDays, setCopyDestDays] = useState(new Set());
   const [copyDestBlock, setCopyDestBlock] = useState(null);
   const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading, activeWeekStart, setActiveWeekStart } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
@@ -112,7 +112,7 @@ const Dashboard = () => {
   const enterCopyMode = (blockId) => {
     setCopyModeBlock(blockId);
     setSelectedForCopy(new Set());
-    setCopyDestDays(new Set([selectedDay]));
+    setCopyDestDays(new Set());
     setCopyDestBlock(blockId);
     setEditingTask(null);
     setEditDraft(null);
@@ -121,7 +121,7 @@ const Dashboard = () => {
   const exitCopyMode = () => {
     setCopyModeBlock(null);
     setSelectedForCopy(new Set());
-    setCopyDestDays(new Set([selectedDay]));
+    setCopyDestDays(new Set());
     setCopyDestBlock(null);
   };
 
