@@ -210,31 +210,15 @@ const Dashboard = () => {
     Object.values(weekRoutines).every(day =>
       Object.values(day).every(tasks => tasks.length === 0)
     );
-  const totalTasks = todayBlocks.reduce((sum, [, block]) => sum + block.tasks.length, 0);
-  const completedTasks = todayBlocks.reduce((sum, [, block]) =>
-    sum + block.tasks.filter(t => t.completed === t.total).length, 0
-  );
-  const totalSubtasks = todayBlocks.reduce((sum, [, block]) =>
-    sum + block.tasks.reduce((s, t) => s + t.total, 0), 0
-  );
-  const completedSubtasks = todayBlocks.reduce((sum, [, block]) =>
-    sum + block.tasks.reduce((s, t) => s + t.completed, 0), 0
-  );
-  const progressPct = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
 
-  // Count solo and teem subtasks across all blocks
-  const allSoloCount = todayBlocks.reduce((sum, [, block]) =>
-    sum + block.tasks.reduce((s, t) => {
-      if (t.allTeem) return s;
-      return s + t.subtasks.filter(st => st.d === "solo").length;
-    }, 0), 0
-  );
-  const allTeemCount = todayBlocks.reduce((sum, [, block]) =>
-    sum + block.tasks.reduce((s, t) => {
-      if (t.allTeem) return s + t.subtasks.length;
-      return s + t.subtasks.filter(st => st.d === "teem").length;
-    }, 0), 0
-  );
+  const getDayStats = (dk) => {
+    const dayData = weekRoutines[dk] || {};
+    const tasks = Object.values(dayData).flat();
+    return {
+      tasks: tasks.length,
+      steps: tasks.reduce((s, t) => s + (t.subtasks?.length ?? 0), 0),
+    };
+  };
 
   const goToPrevWeek = () => {
     const d = new Date(activeWeekStartParam + 'T00:00:00');
@@ -446,83 +430,45 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Progress banner */}
+        {/* Week summary day selector */}
         <div style={{ padding: "20px 32px 0" }}>
-          <div style={{ background: COLORS.white, borderRadius: 16, padding: "20px 24px", border: `1px solid ${COLORS.border}`, display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-            {/* Progress circle */}
-            <div style={{ position: "relative", width: 72, height: 72, flexShrink: 0 }}>
-              <svg width="72" height="72" viewBox="0 0 72 72">
-                <circle cx="36" cy="36" r="30" fill="none" stroke={COLORS.border} strokeWidth="6" />
-                <circle cx="36" cy="36" r="30" fill="none" stroke={progressPct >= 100 ? COLORS.green : COLORS.teal}
-                  strokeWidth="6" strokeLinecap="round"
-                  strokeDasharray={`${2 * Math.PI * 30}`}
-                  strokeDashoffset={`${2 * Math.PI * 30 * (1 - progressPct / 100)}`}
-                  transform="rotate(-90 36 36)" />
-              </svg>
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700, color: COLORS.teal }}>
-                {progressPct}%
-              </div>
+          <div style={{ background: COLORS.white, borderRadius: 16, padding: "16px 20px", border: `1px solid ${COLORS.border}` }}>
+            <div style={{ display: "flex", gap: 6 }}>
+              {DAYS_SHORT.map((day, i) => {
+                const stats = getDayStats(DAYS_SHORT[i]);
+                const dayDate = new Date(activeWeekStartParam + 'T00:00:00');
+                dayDate.setDate(dayDate.getDate() + i);
+                const dateNum = dayDate.getDate();
+                return (
+                  <button
+                    key={day}
+                    onClick={() => {
+                      setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('day', String(i)); return n; });
+                      setQuickEditSubtask(null);
+                    }}
+                    onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
+                    onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
+                    style={{
+                      flex: 1, height: 68, borderRadius: 10, border: "none",
+                      fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                      background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
+                      color: selectedDay === i ? COLORS.white : COLORS.lightText,
+                      transition: "background 0.15s, color 0.15s",
+                      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+                    }}
+                  >
+                    <span style={{ fontSize: 11, fontWeight: 600 }}>{day}</span>
+                    <span style={{ fontSize: 15, fontWeight: 700 }}>{dateNum}</span>
+                    <span style={{ fontSize: 10, opacity: selectedDay === i ? 0.85 : 0.7 }}>
+                      {stats.tasks} task{stats.tasks !== 1 ? "s" : ""}
+                    </span>
+                    <span style={{ fontSize: 10, opacity: selectedDay === i ? 0.75 : 0.6 }}>
+                      {stats.steps} step{stats.steps !== 1 ? "s" : ""}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 16, fontWeight: 600, color: COLORS.darkText, marginBottom: 4 }}>
-                {progressPct === 0 ? `${stu.name}'s day is just getting started` :
-                 progressPct < 50 ? `${stu.name} is making progress!` :
-                 progressPct < 100 ? `${stu.name} is doing great \u2014 almost there!` :
-                 `Root! Root! ${stu.name} completed everything!`}
-              </div>
-              <div style={{ fontSize: 13, color: COLORS.lightText }}>
-                {completedTasks} of {totalTasks} primary tasks complete &middot; {completedSubtasks} of {totalSubtasks} subtasks done
-              </div>
-            </div>
-
-            {/* Quick stats — now counts subtask-level difficulties */}
-            <div style={{ display: "flex", gap: 16, flexShrink: 0 }}>
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 20, fontWeight: 700, color: COLORS.green }}>
-                  {allSoloCount}
-                </div>
-                <div style={{ fontSize: 10, color: COLORS.lightText, fontWeight: 600 }}>Flying{"\n"}solo</div>
-              </div>
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 20, fontWeight: 700, color: COLORS.gold }}>
-                  {allTeemCount}
-                </div>
-                <div style={{ fontSize: 10, color: COLORS.lightText, fontWeight: 600 }}>Teem{"\n"}effort</div>
-              </div>
-            </div>
-          </div>
-          {/* Day selector */}
-          <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 12, display: "flex", gap: 6 }}>
-            {DAYS_SHORT.map((day, i) => {
-              const dayDate = new Date(activeWeekStartParam + 'T00:00:00');
-              dayDate.setDate(dayDate.getDate() + i);
-              const dateNum = dayDate.getDate();
-              return (
-                <button
-                  key={day}
-                  onClick={() => {
-                    setSearchParams(prev => { const n = new URLSearchParams(prev); n.set('day', String(i)); return n; });
-                    setQuickEditSubtask(null);
-                  }}
-                  onMouseEnter={e => { if (selectedDay !== i) { e.currentTarget.style.background = `${COLORS.teal}22`; e.currentTarget.style.color = COLORS.teal; } }}
-                  onMouseLeave={e => { if (selectedDay !== i) { e.currentTarget.style.background = COLORS.offWhite; e.currentTarget.style.color = COLORS.lightText; } }}
-                  style={{
-                    width: 48, height: 52, borderRadius: 10, border: "none",
-                    fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
-                    background: selectedDay === i ? COLORS.teal : COLORS.offWhite,
-                    color: selectedDay === i ? COLORS.white : COLORS.lightText,
-                    transition: "background 0.15s, color 0.15s",
-                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
-                  }}
-                >
-                  <span style={{ fontSize: 11, fontWeight: 600 }}>{day}</span>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{dateNum}</span>
-                </button>
-              );
-            })}
-          </div>
           </div>
         </div>
 
