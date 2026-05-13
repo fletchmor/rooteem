@@ -1,11 +1,23 @@
 import { useLayoutEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Features.css'
 
 export default function Features() {
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [])
+  const navigate = useNavigate()
   return (
     <div className="features-page">
       <button className="features-page__back" onClick={() => window.history.back()}>← Back</button>
+      <img
+        src="/Rooteem.png"
+        alt="Rooteem"
+        onClick={() => navigate('/')}
+        style={{
+          position: 'fixed', top: '1.25rem', right: '1.5rem',
+          height: 36, width: 'auto', cursor: 'pointer',
+          mixBlendMode: 'multiply', zIndex: 100,
+        }}
+      />
       <div className="features-page__container">
         <h2 className="features-page__heading">Teemwork</h2>
 
