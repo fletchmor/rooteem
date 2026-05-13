@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRoutines, getTodayIndex, getWeekStart } from "./RoutinesContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
@@ -164,11 +164,14 @@ const Dashboard = () => {
 
   const stu = stus[activeStu];
 
+  const routinesRef = useRef(routines);
+  useEffect(() => { routinesRef.current = routines; }, [routines]);
+
   const fetchSaiaTip = useCallback((signal) => {
     if (!stu) return;
     setSaiaTipLoading(true);
     setSaiaTip("");
-    const blocks = Object.values(routines).map(b => ({
+    const blocks = Object.values(routinesRef.current).map(b => ({
       label: b.label, time: b.time,
       tasks: b.tasks.map(t => ({ name: t.name, subtasks: t.subtasks })),
     }));
@@ -179,9 +182,16 @@ const Dashboard = () => {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ stuName: stus[activeStu].name, blocks }),
+      body: JSON.stringify({ stuName: stu.name, blocks }),
       signal,
-    }).then(res => {
+    }).then(async res => {
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        console.error("Saia tip error:", res.status, body);
+        setSaiaTip("Unable to load tip right now.");
+        setSaiaTipLoading(false);
+        return;
+      }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -205,7 +215,7 @@ const Dashboard = () => {
       if (err.name !== "AbortError") setSaiaTip("Unable to load tip right now.");
       setSaiaTipLoading(false);
     });
-  }, [activeStu, routines, stus]);
+  }, [activeStu, stus]);
 
   useEffect(() => {
     const controller = new AbortController();
