@@ -26,6 +26,7 @@ const Dashboard = () => {
   const [limitAcknowledged, setLimitAcknowledged] = useState({});
   const [subtaskLimitWarning, setSubtaskLimitWarning] = useState(false);
   const [durationMissingWarning, setDurationMissingWarning] = useState(false);
+  const [subtaskTypeMissingWarning, setSubtaskTypeMissingWarning] = useState(false);
   const [subtaskLimitAcknowledged, setSubtaskLimitAcknowledged] = useState(false);
   const [quickEditSubtask, setQuickEditSubtask] = useState(null);
   const [samName, setSamName] = useState("Sam");
@@ -100,6 +101,11 @@ const Dashboard = () => {
       return;
     }
     setDurationMissingWarning(false);
+    if (draft.subtasks.some(s => !s.d)) {
+      setSubtaskTypeMissingWarning(true);
+      return;
+    }
+    setSubtaskTypeMissingWarning(false);
     const subtaskSum = draft.subtasks.reduce((sum, s) => sum + (s.m || 0), 0);
     const duration = draft.subtasks.length > 0 ? (subtaskSum || null) : (draft.duration || null);
     setWeekRoutines(prev => {
@@ -657,7 +663,8 @@ const Dashboard = () => {
                                 {/* Subtasks */}
                                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                                   {editDraft.subtasks.map((st, sIdx) => (
-                                    <div key={sIdx} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                                    <div key={sIdx} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                                       <div style={{ flex: 1, display: "flex", alignItems: "center", border: `1px solid ${COLORS.border}`, borderRadius: 6, overflow: "hidden" }}>
                                         <button
                                           onClick={() => setEditDraft(d => {
@@ -722,6 +729,26 @@ const Dashboard = () => {
                                         title="Remove step"
                                       >✕</button>
                                     </div>
+                                    {/* Solo / Teem picker */}
+                                    <div style={{ display: "flex", gap: 6, paddingLeft: 2 }}>
+                                      {[{ val: "solo", label: "Flying Solo", active: COLORS.green, activeBg: COLORS.greenPale, activeText: "#2d7a3a" }, { val: "teem", label: "Team Effort", active: COLORS.gold, activeBg: COLORS.goldLight, activeText: "#b8860b" }].map(opt => (
+                                        <button
+                                          key={opt.val}
+                                          onClick={() => { setSubtaskTypeMissingWarning(false); setEditDraft(d => ({ ...d, subtasks: d.subtasks.map((s, i) => i === sIdx ? { ...s, d: opt.val } : s) })); }}
+                                          style={{
+                                            fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 8, cursor: "pointer", fontFamily: "inherit",
+                                            border: st.d === opt.val ? "none" : `1px solid ${COLORS.border}`,
+                                            background: st.d === opt.val ? opt.activeBg : COLORS.offWhite,
+                                            color: st.d === opt.val ? opt.activeText : COLORS.lightText,
+                                            transition: "all 0.15s",
+                                          }}
+                                        >{opt.label}</button>
+                                      ))}
+                                      {!st.d && subtaskTypeMissingWarning && (
+                                        <span style={{ fontSize: 11, color: "#e07b39", fontWeight: 600, alignSelf: "center" }}>Required</span>
+                                      )}
+                                    </div>
+                                    </div>
                                   ))}
                                 </div>
                                 {/* Subtask limit warning */}
@@ -732,8 +759,8 @@ const Dashboard = () => {
                                       <p style={{ fontSize: 12, fontWeight: 600, color: COLORS.darkText, margin: "0 0 3px" }}>We recommend keeping it to 7 steps so {stu.name} doesn't feel overwhelmed.</p>
                                       <p style={{ fontSize: 12, color: COLORS.lightText, margin: "0 0 8px" }}>Want to add more anyway?</p>
                                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                                        <button onClick={() => { setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] })); setSubtaskLimitWarning(false); }} style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Yes, add a step</button>
-                                        <button onClick={() => { setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] })); setSubtaskLimitAcknowledged(true); setSubtaskLimitWarning(false); }} style={{ background: COLORS.white, color: COLORS.teal, border: `1px solid ${COLORS.teal}`, borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Got it, don't remind me</button>
+                                        <button onClick={() => { setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: null }] })); setSubtaskLimitWarning(false); }} style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Yes, add a step</button>
+                                        <button onClick={() => { setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: null }] })); setSubtaskLimitAcknowledged(true); setSubtaskLimitWarning(false); }} style={{ background: COLORS.white, color: COLORS.teal, border: `1px solid ${COLORS.teal}`, borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Got it, don't remind me</button>
                                         <button onClick={() => setSubtaskLimitWarning(false)} style={{ background: COLORS.white, color: COLORS.darkText, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "5px 12px", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>No, keep at 7</button>
                                       </div>
                                     </div>
@@ -746,7 +773,7 @@ const Dashboard = () => {
                                       setSubtaskLimitWarning(true);
                                       return;
                                     }
-                                    setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: "solo" }] }));
+                                    setEditDraft(d => ({ ...d, subtasks: [...d.subtasks, { n: "New step", m: 5, d: null }] }));
                                   }}
                                   onMouseEnter={e => { e.currentTarget.style.background = `${COLORS.teal}10`; e.currentTarget.style.borderColor = COLORS.teal; }}
                                   onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = COLORS.border; }}
@@ -798,8 +825,8 @@ const Dashboard = () => {
                                       </span>
                                     ) : (
                                       <>
-                                        <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diffSummary.solo} solo</span>
-                                        <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diffSummary.teem} teem</span>
+                                        <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.greenPale, color: "#2d7a3a" }}>{diffSummary.solo} Solo</span>
+                                        <span style={{ padding: "2px 6px", borderRadius: 10, fontSize: 10, fontWeight: 600, background: COLORS.goldLight, color: "#b8860b" }}>{diffSummary.teem} Teem</span>
                                       </>
                                     )
                                   )}
@@ -940,7 +967,7 @@ const Dashboard = () => {
                                   style={{ background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 16, fontWeight: 700, lineHeight: 1, transition: "opacity 0.15s" }}
                                 >✓</button>
                                 <button
-                                  onClick={() => { setEditingTask(null); setEditDraft(null); setDurationMissingWarning(false); }}
+                                  onClick={() => { setEditingTask(null); setEditDraft(null); setDurationMissingWarning(false); setSubtaskTypeMissingWarning(false); }}
                                   title="Cancel"
                                   onMouseEnter={e => { e.currentTarget.style.background = COLORS.offWhite; }}
                                   onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
