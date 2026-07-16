@@ -25,8 +25,10 @@ model Stu {
   age         Int
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
-  tasks       Task[]
-  completions TaskCompletion[]
+  tasks        Task[]
+  completions  TaskCompletion[]
+  devices      Device[]
+  pairingCodes PairingCode[]
 }
 
 model Task {
@@ -63,4 +65,28 @@ model TaskCompletion {
   completedAt DateTime @default(now())
 
   @@unique([taskId, date])
+}
+
+model Device {
+  id         String    @id @default(cuid())
+  stuId      String
+  stu        Stu       @relation(fields: [stuId], references: [id], onDelete: Cascade)
+  tokenHash  String
+  name       String?
+  lastSeenAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([stuId])
+}
+
+model PairingCode {
+  id        String    @id @default(cuid())
+  stuId     String
+  stu       Stu       @relation(fields: [stuId], references: [id], onDelete: Cascade)
+  code      String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([code])
 }
