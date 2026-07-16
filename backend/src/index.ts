@@ -8,6 +8,8 @@ import stusRouter from './routes/stus'
 import tasksRouter from './routes/tasks'
 import completionsRouter from './routes/completions'
 import betaRouter from './routes/beta'
+import devicesRouter from './routes/devices'
+import deviceRouter from './routes/device'
 
 if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET env var is required')
 
@@ -27,6 +29,10 @@ app.use('/api/auth', authRouter)
 app.use('/api', betaRouter)
 app.use('/api', chatRouter)
 app.use('/api/stus', stusRouter)
+// Device routers must be mounted before the catch-all '/api' routers below,
+// whose router-level requireAuth would otherwise intercept every /api/* path.
+app.use('/api/devices', devicesRouter)
+app.use('/api/device', deviceRouter)
 app.use('/api', tasksRouter)
 app.use('/api', completionsRouter)
 
