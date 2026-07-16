@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRoutines, getTodayIndex, getWeekStart } from "./RoutinesContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { COLORS, DAYS as DAYS_SHORT, DAYS_FULL, BLOCK_META, getDifficultySummary, getEffectiveDifficulty, getTaskMinutes } from "./utils";
+import PairDeviceModal from "./PairDeviceModal";
 
 
 const Dashboard = () => {
@@ -36,6 +37,7 @@ const Dashboard = () => {
   const [selectedForCopy, setSelectedForCopy] = useState(new Set());
   const [copyDestDays, setCopyDestDays] = useState(new Set());
   const [copyDestBlock, setCopyDestBlock] = useState(null);
+  const [showPairModal, setShowPairModal] = useState(false);
   const { weekRoutines, setWeekRoutines, activeStu, setActiveStu, stus, createTask, updateTask: apiUpdateTask, deleteTask: apiDeleteTask, loading, activeWeekStart, setActiveWeekStart } = useRoutines();
   const dayKey = DAYS_SHORT[selectedDay];
 
@@ -428,6 +430,16 @@ const Dashboard = () => {
               </p>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <button
+                onClick={() => setShowPairModal(true)}
+                style={{
+                  background: "transparent", border: `1px solid ${COLORS.teal}`, color: COLORS.teal,
+                  borderRadius: 10, padding: "6px 14px", fontSize: 13, fontWeight: 600,
+                  cursor: "pointer", fontFamily: "inherit", marginRight: 4,
+                }}
+              >
+                Pair a device
+              </button>
               <button
                 onClick={goToPrevWeek}
                 style={{
@@ -1213,6 +1225,14 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {showPairModal && stu && (
+        <PairDeviceModal
+          stuId={stu.id}
+          stuName={stu.name}
+          onClose={() => setShowPairModal(false)}
+        />
+      )}
     </div>
   );
 };

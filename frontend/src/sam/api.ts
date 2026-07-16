@@ -37,6 +37,10 @@ export const api = {
   deleteStu: (stuId: string) =>
     request<{ message: string }>(`/api/stus/${stuId}`, { method: 'DELETE' }),
 
+  // Device pairing
+  createPairingCode: (stuId: string) =>
+    request<{ code: string; expiresAt: string }>(`/api/stus/${stuId}/pairing-codes`, { method: 'POST' }),
+
   // Tasks
   getTasks: (stuId: string, params?: { day?: string; block?: string; weekStart?: string }) => {
     const qs = params
