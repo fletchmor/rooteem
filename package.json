@@ -12,5 +12,9 @@
     "build:backend": "npm run build --workspace=backend",
     "build:frontend": "npm run build --workspace=frontend",
     "build": "npm run build --workspaces"
+  },
+  "overrides": {
+    "qs": "^6.17.1",
+    "@stablelib/ed25519": "^2.1.1"
   }
 }
